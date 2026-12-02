@@ -57,7 +57,7 @@ function voltar() {
   let destino = pilha.pop(); while (destino === atual) destino = pilha.pop();
   _irBase(destino || 'capa');
 }
-document.querySelectorAll('.topo .voltar').forEach(b => { b.innerHTML = '← VOLTAR'; b.onclick = voltar; b.removeAttribute('onclick'); });
+document.querySelectorAll('.topo .voltar').forEach(b => { b.removeAttribute('onclick'); b.innerHTML = '← VOLTAR'; b.addEventListener('click', e => { e.preventDefault(); voltar(); }); });
 addEventListener('keydown', e => { if (e.key === 'Backspace' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) voltar(); });
 
 /* ---------- busca com sugestões (2-3 letras, aceita nomes parecidos) ---------- */
