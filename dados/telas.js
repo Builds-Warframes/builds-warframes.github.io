@@ -1,1 +1,1 @@
-window.TELAS_FUNDO={"railjack_in": "img/fundos_telas/railjack_in_20261202141038.jpg", "railjack": "img/fundos_telas/railjack_20261202141431.jpg", "planetas": "img/fundos_telas/planetas_20261202143852.png"};
+window.TELAS_FUNDO={"railjack_in": "img/fundos_telas/railjack_in_20261202141038.jpg", "railjack": "img/fundos_telas/railjack_20261202141431.jpg", "planetas": "img/fundos_telas/planetas_20261202143852.png", "amps": "img/fundos_telas/amps_20261202144128.jpg"};
