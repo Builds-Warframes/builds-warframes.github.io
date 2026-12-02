@@ -18,7 +18,7 @@ async function noticias() {
     const ch = new Date(b.chega), sa = new Date(b.sai), dias = Math.ceil((ch - agora) / 864e5);
     const local = (b.local || '').replace(/(\S+) Relay/, 'Relé $1').replace('(Mercury)', '(Mercúrio)').replace('(Earth)', '(Terra)');
     const aqui = agora >= ch && agora < sa;
-    itens.push({ img: 'img/fundos/f13.jpg', baro: true, tag: 'Comerciante do Vazio', tit: "BARO KI'TEER",
+    itens.push({ img: 'img/mundo/baro_fundo.jpg', baro: true, tag: 'Comerciante do Vazio', tit: "BARO KI'TEER",
       txt: aqui ? `Está no ${local}! Corra antes que ele vá embora.` : `Chega em ${dias} dia(s) no ${local}. Junte Ducats!`,
       tempo: aqui ? 'Vai embora ' + sa.toLocaleDateString('pt-BR') : ch.toLocaleDateString('pt-BR') + ' às ' + ch.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
   }

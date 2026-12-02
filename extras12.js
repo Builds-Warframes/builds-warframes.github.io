@@ -359,21 +359,21 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   }
   const jan = $q('#criar .jan');
   if (jan && !$q('#cb2')) {
-    $q('#criar .cb-topo').insertAdjacentHTML('afterend', `<div class="cb2-modo"><button data-m="arma" class="on">ARMA</button><button data-m="wf">WARFRAME</button>
+    $q('#criar .cb-topo').insertAdjacentHTML('afterend', `<div class="cb2-modo"><button class="btOuro" onclick="cbMostraTipos()">↺ Escolher o tipo</button><button data-m="arma" class="on">ARMA</button><button data-m="wf">WARFRAME</button><button data-m="comp">COMPANHEIRO</button><button data-m="rj">RAILJACK</button>
       <input id="cbWF" list="cbWFs" placeholder="Escolha o Warframe…" style="display:none"><datalist id="cbWFs">${D.warframes.map(w => `<option value="${w.en}">${w.pt !== w.en ? w.pt : ''}</option>`).join('')}</datalist></div><div id="cb2"></div>`);
     $q('#cbRes').insertAdjacentHTML('afterend', '<div id="cb2Ini"></div>');
-    document.querySelectorAll('.cb2-modo button').forEach(b => b.onclick = () => {
-      cb2.modo = b.dataset.m; document.querySelectorAll('.cb2-modo button').forEach(x => x.classList.toggle('on', x === b));
-      $q('#cbWF').style.display = cb2.modo === 'wf' ? '' : 'none'; $q('#cbArma').style.display = cb2.modo === 'wf' ? 'none' : ''; $q('#cbMod').style.display = cb2.modo === 'wf' ? 'none' : '';
-      $q('#cbRes').style.display = cb2.modo === 'wf' ? 'none' : '';
-      if (cb2.modo === 'wf' && !cb2.wf) cb2.wf = D.warframes.find(w => w.en === (D.ranking.warframes || [])[0]) || D.warframes[0];
-      cb2.arc = []; calcCriar();
-    });
+    document.querySelectorAll('.cb2-modo button[data-m]').forEach(b => b.onclick = () => cbModo(b.dataset.m));
     $q('#cbWF').onchange = () => { const v = $q('#cbWF').value.toLowerCase(); const w = D.warframes.find(x => x.en.toLowerCase() === v || x.pt.toLowerCase() === v); if (w) { cb2.wf = w; cb2.wfMods = []; cb2.arc = []; calcCriar(); } };
   }
-  const compat = a => { const sg = /shotgun/i.test(a.tipo); return Object.entries(D.catalogo).filter(([n, x]) => n !== 'Riven' && x.c === a.c && (a.c !== 'pri' || (x.sg === 'shotgun') === sg)).map(([n]) => n).sort(); };
+  const TIPOMOD = { pri: /^(Rifle|Shotgun|Bow|Sniper|Launcher|Primary|Assault Rifle)$/i, sec: /^(Pistol|Secondary|Dual Pistols)$/i, mel: /^Melee$/i, agun: /^(Archgun|Arch-Gun)$/i, amel: /^Archmelee$/i };
+  const compat = a => {
+    const sg = /shotgun/i.test(a.tipo), tm = TIPOMOD[a.c];
+    const doCat = Object.entries(D.catalogo).filter(([n, x]) => n !== 'Riven' && x.c === a.c && (a.c !== 'pri' || (x.sg === 'shotgun') === sg)).map(([n]) => n);
+    const todos = tm ? Object.keys(D.mods).filter(n => D.mods[n].img && !D.mods[n].arcano && tm.test(D.mods[n].tipo || '') && (a.c !== 'pri' || /shotgun/i.test(D.mods[n].tipo || '') === sg || !/shotgun|rifle/i.test(D.mods[n].tipo || ''))) : [];
+    return [...new Set([...doCat, ...todos])].sort();
+  };
   const arcRec = () => { const b = cb2.modo === 'wf' ? cb2.wf.builds[0] : (cbArma.builds.find(x => x.calc && !x.manual) || cbArma.builds[0]); return (b.arc || []).slice(0, 4); };
-  const arcImg = n => `img/mods/${ch(n)}.png`;
+  const arcImg = n => { const a = (window.ARCANOS || []).find(x => x.n === n); return a ? a.img : (N.arcAmp.find(x => x.n === n) || {}).img || `img/mods/${ch(n)}.png`; };
   function slotsHTML(lista, tirar) {
     const sl = []; for (let i = 0; i < 8; i++) { sl.push(lista[i] ? cartaHTML(lista[i], `${tirar}(${i})`, 'sl2') : '<div class="sl2 vazio">espaço<br>livre</div>'); if (i === 3) sl.push('<div class="esp"></div>'); }
     sl.push(`<div class="arcs2">${[0, 1].map(i => cb2.arc[i] ? `<div class="asl2" onclick="cb2TiraArc(${i})"><img src="${arcImg(cb2.arc[i])}" onerror="this.style.opacity=.2"><span>${cb2.arc[i]}</span></div>` : '<div class="asl2">espaço de<br>arcano</div>').join('')}</div>`);
@@ -383,11 +383,19 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   window.cb2PoeArc = n => { if (cb2.arc.includes(n)) return; if (cb2.arc.length < 2) cb2.arc.push(n); else cb2.arc[1] = n; calcCriar(); };
   window.cb2TiraArc = i => { cb2.arc.splice(i, 1); calcCriar(); };
   window.cb2Tira = i => { cbMods.splice(i, 1); calcCriar(); };
-  window.cb2Poe = n => { if (cbMods.includes(n)) return; const c = window.conflitoMod ? conflitoMod(cbMods, n) : null; if (c) { alert(`"${n}" não pode ficar junto com "${c}" no jogo (são versões do mesmo mod). Tire um deles.`); return; } if (cbMods.length >= 8) return; cbMods.push(n); calcCriar(); };
+  window.cb2Poe = n => { if (cbMods.includes(n)) return; if (!D.catalogo[n]) D.catalogo[n] = { pt: (D.mods[n] || {}).pt || n, c: cbArma.c, sg: '', ef: {}, i: '', dr: (D.mods[n] || {}).dr || 0, pol: '', t: '' }; const c = window.conflitoMod ? conflitoMod(cbMods, n) : null; if (c) { alert(`"${n}" não pode ficar junto com "${c}" no jogo (são versões do mesmo mod). Tire um deles.`); return; } if (cbMods.length >= 8) return; cbMods.push(n); calcCriar(); };
   window.cb2Nuke = () => { if (cb2.modo === 'wf') { cb2.wfMods = [...cb2.wf.builds[0].mods]; } else { cbMods = ref_mods().filter(n => D.catalogo[n]); } cb2.arc = arcRec().slice(0, 2); calcCriar(); };
   window.cb2Busca = v => { cb2.busca = v.toLowerCase(); desenhaBib(); };
   function desenhaBib() {
     const el = $q('#cb2Bib'); if (!el) return;
+    const tArc = cb2.modo === 'wf' ? ['warframe'] : cb2.modo === 'arma' ? (cbArma.c === 'mel' ? ['corpo a corpo'] : ['arma']) : [];
+    const arcs = (window.ARCANOS || []).filter(a => tArc.includes(a.t));
+    if (!el.previousElementSibling || !el.previousElementSibling.classList.contains('abas12')) el.insertAdjacentHTML('beforebegin', '<div class="abas12" style="display:flex;gap:6px;margin:0 0 8px"></div>');
+    el.previousElementSibling.innerHTML = `<button class="b2 ${cb2.aba !== 'arc' ? 'on' : ''}" onclick="cb2.aba='mods';desenhaBib()">🃏 Mods</button>` + (arcs.length ? `<button class="b2 ${cb2.aba === 'arc' ? 'on' : ''}" onclick="cb2.aba='arc';desenhaBib()">✦ Arcanos (${arcs.length})</button>` : '');
+    if (cb2.aba === 'arc' && arcs.length) {
+      el.innerHTML = arcs.filter(a => !cb2.busca || a.n.toLowerCase().includes(cb2.busca)).map(a => `<div class="m2" title="${a.n}: ${(a.d || '').replace(/"/g, '')}" onclick="cb2PoeArc('${aspas(a.n)}')" style="height:auto"><img loading="lazy" src="${a.img}" style="height:92px;object-fit:contain" alt=""><small style="display:block;text-align:center;font-size:10px;color:#cfe">${a.n}</small></div>`).join('') || '<span style="color:var(--dim)">Nenhum arcano.</span>';
+      return;
+    }
     const lista = cb2.modo === 'wf' ? modsWF() : compat(cbArma), usados = cb2.modo === 'wf' ? cb2.wfMods : cbMods;
     el.innerHTML = lista.filter(n => !usados.includes(n) && (!cb2.busca || n.toLowerCase().includes(cb2.busca) || ((D.mods[n] || D.catalogo[n] || {}).pt || '').toLowerCase().includes(cb2.busca)))
       .map(n => cartaHTML(n, `${cb2.modo === 'wf' ? 'cb2PoeWF' : 'cb2Poe'}('${aspas(n)}')`)).join('') || '<span style="color:var(--dim)">Nenhum mod.</span>';
@@ -461,6 +469,7 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   const _calcCriar = calcCriar;
   calcCriar = function () {
     if (cb2.modo === 'wf') { desenhaWF(); return; }
+    if (cb2.modo === 'comp' || cb2.modo === 'rj') { desenhaSimples(); return; }
     if (cbMods.includes('Riven')) aplicaRiven();
     _calcCriar();
     const a = cbArma; if (!a) return;
@@ -761,7 +770,7 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   window.escCatSet = c => { escCat = c; desenhaEsc(); };
   window.escPega = i => { const a = D.armas[i]; fechaEscArma(); if (escCb) escCb(a); };
   window.fechaEscArma = () => $q('#escArma').classList.remove('on');
-  window.escolherArmaJanela = (cats, cb) => { escSo = cats || null; escCat = (cats || ['pri'])[0]; escCb = cb; $q('#escBusca').value = ''; desenhaEsc(); $q('#escArma').classList.add('on'); setTimeout(() => $q('#escBusca').focus(), 50); };
+  window.escolherArmaJanela = (cats, cb) => { $q('#escArma h3').textContent = '🔫 Escolher arma'; $q('#escBusca').oninput = desenhaEsc; escSo = cats || null; escCat = (cats || ['pri'])[0]; escCb = cb; $q('#escBusca').value = ''; desenhaEsc(); $q('#escArma').classList.add('on'); setTimeout(() => $q('#escBusca').focus(), 50); };
   $q('#escBusca').oninput = desenhaEsc;
   $q('#escArma').onclick = e => { if (e.target.id === 'escArma') fechaEscArma(); };
 
@@ -798,7 +807,7 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   window.abrirWF = abrirWF;
 
   /* ================= CRIAR BUILD: botão grande na arma + "Escolher arma" no Crie sua build ================= */
-  window.criarBuildCom = i => { fecharDet(); abrirCriar(); if (cb2.modo !== 'arma') { const b = $q('.cb2-modo [data-m=arma]'); if (b) b.click(); } escolherArma(D.armas[i]); };
+  window.criarBuildCom = i => { fecharDet(); abrirCriar(true); cbModo('arma', true); escolherArma(D.armas[i]); };
   const _arma12 = abrirArma;
   abrirArma = function (i) {
     const r = _arma12.apply(this, arguments); const a = typeof i === 'number' ? D.armas[i] : i;
@@ -857,6 +866,116 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   /* no Crie sua build: colocar a build na votação = enviar a build (ela entra como build da comunidade) */
   const _cc12 = calcCriar;
   calcCriar = function () { const r = _cc12.apply(this, arguments); const env = $q('#cbEnviar'); if (env && !$q('#cbVotacao')) env.insertAdjacentHTML('afterend', `<button class="btVoto" id="cbVotacao" style="font-size:15px;padding:12px 16px" onclick="document.getElementById('cbEnviar').click()">🏆 Colocar minha build na votação</button>`); return r; };
+
+
+  /* ================= CRIE SUA BUILD: começa escolhendo o TIPO (Arma, Warframe, Companheiro, Railjack) ================= */
+  const css3 = document.createElement('style');
+  css3.textContent = `
+  #cbTipo{display:none;padding:10px 0 20px}#cbTipo.on{display:block}
+  #cbTipo h2{font:400 15px 'WF',sans-serif;color:#a9bccd;letter-spacing:.06em;margin:0 0 12px}
+  #cbTipo .tipos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .tp12{position:relative;height:300px;border:2px solid rgba(95,212,255,.35);cursor:pointer;overflow:hidden;background:radial-gradient(circle at 50% 40%,#173550,#04080f);transition:transform .25s,border-color .25s,box-shadow .25s}
+  .tp12 img{position:absolute;left:50%;top:16px;height:200px;max-width:92%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 0 18px rgba(95,212,255,.5));transition:transform .4s}
+  .tp12 img.cobre{inset:0;left:0;top:0;height:100%;width:100%;max-width:none;transform:none;object-fit:cover;opacity:.75}
+  .tp12 b{position:absolute;left:0;right:0;bottom:44px;text-align:center;font:400 22px 'LogoB',sans-serif;letter-spacing:.2em;color:#fff;text-shadow:0 0 14px #5fe6ff}
+  .tp12 small{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:#a9bccd;font-size:13px}
+  .tp12:hover{transform:translateY(-6px);border-color:#e2bd6e;box-shadow:0 0 30px rgba(226,189,110,.5)}.tp12:hover img:not(.cobre){transform:translateX(-50%) scale(1.08)}
+  #criar.tipo .cb2-modo,#criar.tipo #cb2,#criar.tipo #cbRes,#criar.tipo #cb2Ini,#criar.tipo #cbArma,#criar.tipo #cbMod,#criar.tipo #cbEscArma{display:none!important}
+  @media (orientation:portrait) and (max-width:820px){#cbTipo .tipos{grid-template-columns:1fr 1fr}.tp12{height:200px}.tp12 img{height:120px}.tp12 b{font-size:16px;bottom:34px}}`;
+  document.head.appendChild(css3);
+  if ($q('#criar .cb-topo') && !$q('#cbTipo')) $q('#criar .cb-topo').insertAdjacentHTML('afterend', `<div id="cbTipo"><h2>O que você quer montar?</h2><div class="tipos">
+    <div class="tp12" onclick="cbTipoEsc('arma')"><img src="img/armas/SapientPrimaryWeapon.png" alt=""><b>ARMA</b><small>Primária, secundária e corpo a corpo</small></div>
+    <div class="tp12" onclick="cbTipoEsc('wf')"><img src="img/wf/PaxDuviricus.png" alt=""><b>WARFRAME</b><small>Mods, aura e arcanos</small></div>
+    <div class="tp12" onclick="cbTipoEsc('comp')"><img src="img/comp/KavatBreedSmeeta.png" alt=""><b>COMPANHEIRO</b><small>Sentinelas, Kubrows, Kavats…</small></div>
+    <div class="tp12" onclick="cbTipoEsc('rj')"><img class="cobre" src="img/menu/railjack_b.jpg" alt=""><b>RAILJACK</b><small>Mods Plexus da nave</small></div></div></div>`);
+  window.cbMostraTipos = () => { $q('#criar').classList.add('tipo'); $q('#cbTipo').classList.add('on'); };
+  const fechaTipos = () => { $q('#criar').classList.remove('tipo'); $q('#cbTipo').classList.remove('on'); };
+  /* janela de escolher genérica (Warframe, Companheiro) usando a mesma janela das armas */
+  function escolherItem(titulo, itens, cb) {
+    escSo = []; escCb = null; $q('#escArma h3').textContent = titulo; $q('#escBusca').value = '';
+    const desenha = () => { const q = ($q('#escBusca').value || '').toLowerCase();
+      $q('#escCats').innerHTML = '';
+      $q('#escLista').innerHTML = itens.filter(x => !q || (x.n + ' ' + (x.pt || '')).toLowerCase().includes(q)).map((x, i) => `<div class="ea" data-i="${itens.indexOf(x)}"><img loading="lazy" src="${x.img}" alt=""><b>${x.pt || x.n}</b><small>${x.s || ''}</small></div>`).join('');
+      $q('#escLista').querySelectorAll('.ea').forEach(d => d.onclick = () => { fechaEscArma(); $q('#escArma h3').textContent = '🔫 Escolher arma'; $q('#escBusca').oninput = desenhaEsc; cb(itens[+d.dataset.i]); }); };
+    $q('#escBusca').oninput = desenha; desenha(); $q('#escArma').classList.add('on');
+  }
+  window.cbTipoEsc = t => {
+    if (t === 'arma') escolherArmaJanela(null, a => { fechaTipos(); cbModo('arma', true); escolherArma(a); });
+    else if (t === 'wf') escolherItem('🧍 Escolher Warframe', D.warframes.map(w => ({ n: w.en, pt: w.pt, img: w.img, s: 'Warframe', o: w })), x => { fechaTipos(); cb2.wf = x.o; cb2.wfMods = []; cbModo('wf', true); });
+    else if (t === 'comp') escolherItem('🐾 Escolher companheiro', N.comp.map(c => ({ n: c.n, img: c.img, s: c.t, o: c })), x => { fechaTipos(); cb2.comp = x.o; cb2.simMods = []; cbModo('comp', true); });
+    else { fechaTipos(); cb2.simMods = []; cbModo('rj', true); }
+  };
+  /* troca de modo do Crie sua build */
+  window.cbModo = (m, manter) => {
+    cb2.modo = m; cb2.aba = 'mods'; document.querySelectorAll('.cb2-modo button[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === m));
+    const arma = m === 'arma';
+    ['#cbArma', '#cbMod', '#cbEscArma'].forEach(sel => { const e = $q(sel); if (e) e.style.display = arma ? '' : 'none'; });
+    $q('#cbWF').style.display = m === 'wf' ? '' : 'none'; $q('#cbRes').style.display = arma ? '' : 'none'; $q('#cb2Ini').style.display = (arma || m === 'wf') ? '' : 'none';
+    if (m === 'wf' && !cb2.wf) cb2.wf = D.warframes.find(w => w.en === (D.ranking.warframes || [])[0]) || D.warframes[0];
+    if (m === 'comp' && !cb2.comp) cb2.comp = N.comp[0];
+    if (!manter) { cb2.arc = []; cb2.simMods = []; }
+    if (m !== 'arma') cb2.arc = cb2.arc || [];
+    calcCriar();
+  };
+  /* companheiro e Railjack: espaços + todos os mods com carta */
+  const TIPO_COMP = /^(Companion|Claws|ROBOTIC|Sentinel|Beast|Kavat|Kubrow)$/i;
+  const modsComp = () => Object.keys(D.mods).filter(n => D.mods[n].img && TIPO_COMP.test(D.mods[n].tipo || '')).sort();
+  const plexus = () => (window.RAILJACK || {}).plexus || [];
+  window.cbSimPoe = n => { cb2.simMods = cb2.simMods || []; const max = cb2.modo === 'comp' ? 10 : 8; if (cb2.simMods.includes(n) || cb2.simMods.length >= max) return; cb2.simMods.push(n); desenhaSimples(); };
+  window.cbSimTira = i => { cb2.simMods.splice(i, 1); desenhaSimples(); };
+  function cartaSim(n, oc) {
+    if (cb2.modo === 'rj') { const p = plexus().find(x => x.n === n) || {}; return `<div class="m2" onclick="${oc}" title="${n}: ${(p.txt || '').replace(/"/g, '')}" style="height:auto;text-align:center"><img loading="lazy" src="${p.img}" style="height:92px;object-fit:contain" alt=""><small style="display:block;font-size:10px;color:#cfe">${n}</small></div>`; }
+    return cartaHTML(n, oc);
+  }
+  function desenhaSimples() {
+    const rj = cb2.modo === 'rj', it = rj ? { n: 'Railjack', img: 'img/menu/railjack_b.jpg' } : cb2.comp, max = rj ? 8 : 10, l = cb2.simMods = cb2.simMods || [];
+    const sl = []; for (let i = 0; i < max; i++) sl.push(l[i] ? cartaSim(l[i], `cbSimTira(${i})`).replace('class="m2"', 'class="sl2"') : '<div class="sl2 vazio">espaço<br>livre</div>');
+    const lista = (rj ? plexus().map(p => p.n) : modsComp()).filter(n => !l.includes(n) && (!cb2.busca || n.toLowerCase().includes(cb2.busca)));
+    $q('#cb2').innerHTML = `<div class="up2"><div class="cartao hud st2" style="text-align:center"><h4>${rj ? 'Railjack' : it.t}</h4><img src="${it.img}" style="width:100%;max-height:170px;object-fit:${rj ? 'cover' : 'contain'}"><h3 style="color:#fff;margin:8px 0">${it.n}</h3>
+        <div class="cap">MODS <span>${l.length}/${max}</span></div>${rj ? '' : `<div class="l">Vida<b>${it.hp ?? '—'}</b></div><div class="l">Escudo<b>${it.sh ?? '—'}</b></div><div class="l">Armadura<b>${it.ar ?? '—'}</b></div>`}
+        <button class="b2" style="margin-top:8px" onclick="cbTipoEsc('${rj ? 'rj' : 'comp'}')">Trocar</button></div>
+      <div class="cartao hud" style="padding:14px"><h4>${rj ? 'Plexus do Railjack' : 'Mods do companheiro'}</h4><div style="display:grid;grid-template-columns:repeat(${rj ? 8 : 5},minmax(0,104px));gap:10px">${sl.join('')}</div></div></div>
+      <div style="display:flex;gap:10px;align-items:center;margin:4px 0 8px"><input placeholder="Buscar mod…" oninput="cb2.busca=this.value.toLowerCase();desenhaSimples()" value="${cb2.busca}" style="padding:9px;font-size:15px;background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;width:260px"><small style="color:var(--dim)">${lista.length} mods · clique para colocar · passe o mouse para ver grande</small></div>
+      <div class="bib2">${lista.map(n => cartaSim(n, `cbSimPoe('${aspas(n)}')`)).join('') || '<span style="color:var(--dim)">Nenhum mod.</span>'}</div>`;
+  }
+  /* abrir pelo menu → mostra os tipos; abrir por uma arma/Warframe → vai direto */
+  const _abrirCriar12 = abrirCriar;
+  abrirCriar = function (direto) { const r = _abrirCriar12.apply(this, arguments); if (direto === true) fechaTipos(); else cbMostraTipos(); return r; };
+  window.abrirCriar = abrirCriar;
+  window.criarWF = en => { fecharDet(); abrirCriar(true); cb2.wf = D.warframes.find(w => w.en === en) || cb2.wf; cb2.wfMods = []; cbModo('wf', true); };
+
+  /* ================= WARFRAME: botão grande "OPÇÕES DE BUILD" ================= */
+  const css4 = document.createElement('style');
+  css4.textContent = `.btOpcoes{width:100%;font-size:17px!important;padding:15px!important;letter-spacing:.14em!important;margin-bottom:8px}
+  .bts2 .btOpcoes{background:linear-gradient(180deg,#c9a14a,#5a4417)!important;border:1px solid #e2bd6e!important;color:#fff!important;text-align:center!important;box-shadow:0 0 16px rgba(226,189,110,.5)!important}
+  #opcBuild{display:none;position:fixed!important;left:24px!important;bottom:150px;width:min(30vw,380px)!important;z-index:40;box-shadow:0 0 30px rgba(0,0,0,.8),0 0 20px rgba(226,189,110,.35)}#opcBuild.on{display:block}
+  @media (orientation:portrait) and (max-width:820px){#opcBuild{left:10px!important;right:10px;width:auto!important;bottom:90px}}
+  #opcBuild .lin{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid rgba(95,212,255,.15);font-size:14px}`;
+  document.head.appendChild(css4);
+  const _wfOpc = abrirWF;
+  abrirWF = function (nome) {
+    const r = _wfOpc.apply(this, arguments); const w = D.warframes.find(x => x.en === nome), bts = $q('#arsenal .bts2');
+    if (w && bts && !bts.querySelector('.btOpcoes')) {
+      bts.insertAdjacentHTML('afterbegin', `<button class="btOuro btOpcoes" onclick="document.getElementById('opcBuild').classList.toggle('on')">⚒ OPÇÕES DE BUILD</button>
+        <div class="cx" id="opcBuild"><div class="tit" style="display:flex;justify-content:space-between">Builds prontas<button class="b2" style="padding:2px 8px" onclick="document.getElementById('opcBuild').classList.remove('on')">✕</button></div>
+        ${w.builds.map((b, i) => `<div class="lin"><span>#${i + 1} ${b.nome} · ${b.mods.length} mods</span><button class="b2" onclick="abrirModal(0)">Ver</button></div>`).join('')}
+        <button class="btOuro" style="width:100%;margin-top:10px" onclick="criarWF('${aspas(w.en)}')">⚒ Criar a minha build</button></div>`);
+    }
+    return r;
+  };
+  window.abrirWF = abrirWF;
+
+  /* ================= CARTÕES DO MENU: imagem ou VÍDEO escolhido no admin ================= */
+  const chaveOp = op => { const oc = op.getAttribute('onclick') || ''; return op.dataset.cmp ? 'companheiros' : op.dataset.vt ? 'votacao' : oc.includes('abrirCriar') ? 'criar' : (oc.match(/ir\('(\w+)'\)/) || [])[1]; };
+  window.CARTOES_PADRAO = {};
+  document.querySelectorAll('#capa .opcoes .op').forEach(op => {
+    const k = chaveOp(op), arte = op.querySelector('.arte'); if (!k) return;
+    const atual = arte ? (arte.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1] : '';
+    if (atual) window.CARTOES_PADRAO[k] = atual;
+    const novo = (window.CARTOES || {})[k]; if (!novo || !arte) return;
+    if (ehVideo(novo)) { arte.style.backgroundImage = 'none'; arte.innerHTML = `<video src="${novo}" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>`; }
+    else arte.style.backgroundImage = `url("${novo}")`;
+  });
 
   /* ================= assinatura: quem criou ================= */
   console.log('%cBuilds Warframes · criado por Lucas · © 2026', 'color:#e2bd6e;font-weight:bold');
