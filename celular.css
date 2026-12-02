@@ -1,0 +1,167 @@
+/* Builds Warframes — celular: funciona em pé (vertical) e deitado (horizontal), tudo do tamanho certo da tela.
+   Só vale em telas de celular; no PC nada muda. */
+
+/* ======================= CELULAR EM PÉ (vertical) ======================= */
+@media (orientation:portrait) and (max-width:820px){
+  #gire{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{font-size:14px}
+  .tela{overflow-y:auto!important;overflow-x:hidden!important}
+
+  /* menu do topo: compacto, rola para o lado sem barra */
+  .topo{height:52px!important;gap:10px!important;padding:0 10px!important}
+  .topo .marca{display:none!important}
+  .topo .busca,.topo .chipling{display:none!important}
+  .topo .voltar{padding:5px 10px!important;font-size:12px!important}
+  .topo nav button{font-size:14px!important;letter-spacing:.1em!important;padding:6px 8px!important}
+  #criar{top:52px!important}#criar .jan{height:calc(100vh - 52px)!important}
+  #pvista{top:52px!important}
+
+  /* tela inicial: uma coluna */
+  #capa.ativa{grid-template-columns:1fr!important;grid-template-areas:"tit" "not" "pod" "menu" "rod"!important;padding:64px 12px 20px!important;gap:14px!important}
+  #capa .titulo-capa{padding:2vh 0 0!important}
+  #capa .emblema{width:58px!important}
+  #capa .t-bv{font-size:clamp(20px,7vw,40px)!important;letter-spacing:.04em!important}
+  #capa.ativa{width:100%!important;box-sizing:border-box}
+  #capa.ativa>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+  #capa .t-sub{font-size:10px!important;letter-spacing:.22em!important;margin-top:6px!important}
+  #capa .mini-podio{height:62vw!important;min-height:0!important}
+  #capa .noticia{height:56vw!important;min-height:0!important}
+  .nt .txt h5{font-size:16px!important}.nt .txt p{font-size:13px!important}
+  #capa .opcoes{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}
+  #capa .opcoes .op{height:34vw!important;min-height:0!important;min-width:0!important}
+  #capa.ativa .opcoes .op .rot b,#capa.ativa .opcoes .op:hover .rot b{font-size:clamp(11px,3.1vw,13px)!important;letter-spacing:.02em!important}
+  #capa.ativa .opcoes .op .rot{padding:10px 8px!important}
+  #capa .opcoes .op .rot small{font-size:11px!important}
+  .rodape-direitos{font-size:10px!important}
+
+  /* listas (Warframes, armas, planetas, relíquias, companheiros) */
+  .busca-wf{left:10px!important;right:10px!important;width:auto!important;margin-top:62px!important}
+  .busca-wf input{font-size:15px!important}
+  .grade{grid-template-columns:repeat(3,1fr)!important;gap:8px!important;padding:8px!important;height:auto!important;top:auto!important;position:relative!important}
+  .carta .barra-nome{font-size:12px!important;padding:5px!important;bottom:16px!important}
+  .carta .rk,.carta .tp{font-size:9px!important}
+  .rodape-sel{display:none!important}
+  .cat-armas{position:relative!important;top:auto!important;left:auto!important;padding:62px 10px 0!important}
+  .cat-armas h2{font-size:22px!important}
+  .cat-armas .filtros{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+  .cat-armas .filtros::-webkit-scrollbar{display:none}
+  .cat-armas .filtros button{flex:none;font-size:12px!important}
+  #armas .busca-wf{margin-top:10px!important}
+  #gradeArmas{height:auto!important}
+  .bemvindo{position:relative!important;top:auto!important;left:auto!important;max-width:none!important;padding:62px 12px 6px!important}
+  .bemvindo h2{font-size:26px!important}.bemvindo p{font-size:13px!important}
+
+  /* janela de detalhe: imagem em cima, conteúdo embaixo */
+  #detalhe{overflow-y:auto!important}
+  .det-heroi{position:relative!important;top:52px!important;width:100%!important;height:38vh!important;left:0!important}
+  .det-heroi h2{font-size:24px!important;letter-spacing:.14em!important;left:12px!important}
+  .det-corpo{position:relative!important;left:0!important;right:0!important;top:52px!important;padding:0 10px 70px!important}
+  .det-corpo .abas,#abas{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+  #abas button{flex:none;font-size:12px!important}
+  .build{padding:12px!important}.build h3{font-size:13px!important}
+  .mods.cartas{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+  .mc:hover{transform:scale(1.25)}
+  .calcbox,.status{grid-template-columns:repeat(2,1fr)!important}
+  .cartao{padding:12px!important}.cartao p,.cartao li{font-size:13.5px!important}
+
+  /* Rankings: abas e pódio rolam para o lado */
+  .rk-abas{left:0!important;right:0!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important;padding:0 8px}
+  .rk-abas::-webkit-scrollbar{display:none}
+  .rk-abas button{flex:none!important;font-size:12px!important;white-space:nowrap}
+  .rk-nota{display:none!important}
+  .rk-titulo{font-size:16px!important;padding:4px 14px!important}
+  .grade .nome-luz{font-size:12px!important;letter-spacing:.04em!important}
+  .detalhe.ars2 .det-corpo{width:96vw!important;height:calc(100vh - 70px)!important;top:calc(50% + 26px)!important;padding:40px 10px 10px!important}
+  .podio{left:0!important;right:0!important;top:110px!important;bottom:60px!important;overflow-x:auto;scrollbar-width:none}
+  .podio::-webkit-scrollbar{display:none}
+  .pd{flex:0 0 46vw!important}
+  .pd .nm b{font-size:14px!important}
+
+  /* Warframe do Rank: caixas uma embaixo da outra */
+  #arsenal{overflow-y:auto!important}
+  #arsenal .heroi2{position:relative!important;left:0!important;transform:none!important;width:100%!important;height:46vh!important;top:56px!important;margin-bottom:56px}
+  #arsenal .cx,#arsenal .armabox{position:relative!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;margin:0 10px 12px!important}
+  #arsenal .cx[style],#arsenal .armabox[style]{width:auto!important;top:auto!important;left:auto!important;right:auto!important}
+  #arsenal .chao2,#arsenal .ceu{display:none!important}
+  #arsenal .lhab div{font-size:14px!important}
+  #arsenal .bts2{position:relative!important;left:auto!important;bottom:auto!important;width:auto!important;margin:0 10px 20px}
+  #arsenal .armabox .cab img{width:120px!important;height:68px!important}
+
+  /* Crie sua build */
+  #criar .jan{padding:12px 10px 30px!important}
+  #criar .cb-topo b{font-size:18px!important}
+  #criar .cb-topo{flex-wrap:wrap!important}
+  #criar .cb-topo b{flex:1 1 auto}
+  #criar .cb-topo input{min-width:0!important;flex:1 1 100%!important;width:100%!important;font-size:15px!important;padding:10px!important}
+  #criar .calcbox b{font-size:18px!important}#criar .calcbox{font-size:12px!important}
+  #criar .cartao h4{font-size:15px!important}
+  .up2{grid-template-columns:1fr!important}
+  .slots2{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+  .slots2 .esp{display:none}
+  .slots2 .arcs2{grid-column:1 / -1!important;grid-row:auto!important;flex-direction:row!important;justify-content:center;gap:20px!important}
+  .sl2{width:auto!important;height:auto!important;aspect-ratio:92/134}
+  .sl2 .carta2{width:100%!important;height:100%!important}
+  .asl2{width:70px!important;height:70px!important}.asl2 img{width:66px!important;height:66px!important}
+  .bib2 .m2{width:calc(25% - 6px)!important;height:auto!important;aspect-ratio:92/134}
+  .bib2 .m2:hover{transform:scale(1.4)}
+  .ini2 .grupos{grid-template-columns:1fr!important}
+  .rv2 select{width:100%}
+
+  /* planeta aberto */
+  #pvista .pv{grid-template-columns:1fr!important;padding:10px!important}
+  .no span{font-size:9px!important;letter-spacing:.06em!important}
+  .no i{width:7px!important;height:7px!important}
+  .modsimg{grid-template-columns:repeat(4,1fr)!important}
+
+  /* Companheiros, Necramech, Archwing, Amps, Railjack */
+  #companheiros .corpo{padding:62px 10px 30px!important}
+  .cmp-grid{grid-template-columns:repeat(3,1fr)!important}
+  .cmp-det{grid-template-columns:1fr!important}
+  .slots10{grid-template-columns:repeat(5,1fr)!important}
+  .lista-nec{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;flex-direction:column!important;padding:0 10px 20px;gap:14px!important}
+  .nec{flex:none!important;height:62vh}
+  #necramech .bemvindo{margin:62px 10px 12px!important;padding:16px!important}
+  #archwing .nave{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:86vw!important;margin:0 auto}
+  .lista-aw{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;display:grid!important;grid-template-columns:repeat(3,1fr);padding:10px;gap:8px!important}
+  .aw{height:26vw!important}
+  .habs4{grid-template-columns:1fr!important}
+  .amp2{grid-template-columns:1fr!important;padding:10px!important}
+  .top3{grid-template-columns:1fr!important;gap:18px!important}
+  #railjack .rj-hero{height:34vh!important;min-height:0!important}
+  #railjack .rj-hero h1{font-size:30px!important;letter-spacing:.2em!important}
+  #railjack .rj-botoes{grid-template-columns:1fr 1fr!important;gap:10px!important}
+  .rj-b{height:auto!important;padding:14px!important}.rj-b b{font-size:12px!important}.rj-b small{font-size:11px!important}
+  .prox12{grid-template-columns:1fr 1fr!important}
+  #baixarApp .cx-b{grid-template-columns:1fr!important;padding:20px!important}
+}
+
+/* ======================= CELULAR DEITADO (horizontal) ======================= */
+@media (orientation:landscape) and (max-height:500px){
+  .topo{height:46px!important}
+  .topo .marca,.topo .busca,.topo .chipling{display:none!important}
+  .topo{gap:10px!important;padding:0 10px!important}
+  .topo nav button{font-size:13px!important;padding:5px 7px!important}
+  #criar{top:46px!important}#criar .jan{height:calc(100vh - 46px)!important}
+  #pvista{top:46px!important}
+  #capa .t-bv{font-size:clamp(22px,5vw,40px)!important}
+  #capa .mini-podio,#capa .noticia{height:72vh!important;min-height:0!important}
+  #capa .opcoes .op{height:46vh!important;min-height:0!important}
+  .det-heroi h2{font-size:22px!important}
+  .podio{top:92px!important;bottom:40px!important}
+  .pd .pos{font-size:26px!important}
+  #arsenal .cx,#arsenal .armabox{transform:scale(.78);transform-origin:top left}
+  #arsenal .armabox{transform-origin:top right}
+  .mods.cartas{gap:5px!important}
+  .mapa-pl{max-height:calc(100vh - 70px)!important}
+  #pvista .pv{grid-template-columns:1fr 330px!important;padding:8px 12px!important}
+  .no span{font-size:9px!important;letter-spacing:.05em!important}.no i{width:7px!important;height:7px!important}
+}
+
+/* ======================= DOWNLOAD MAIS FÁCIL: barra de instalar no celular ======================= */
+.barra-instalar{position:fixed;left:10px;right:10px;bottom:10px;z-index:900;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #3ddc84;border-radius:10px;
+  background:linear-gradient(135deg,rgba(10,40,26,.96),rgba(4,12,20,.96));box-shadow:0 0 24px rgba(61,220,132,.45);font:14px 'WF',sans-serif;color:#fff}
+.barra-instalar img{width:40px;height:40px;border-radius:8px}
+.barra-instalar div{flex:1;line-height:1.25}.barra-instalar small{display:block;color:#bfe8cf;font-size:11px}
+.barra-instalar button.inst{background:#3ddc84;color:#04140b;border:0;border-radius:6px;padding:10px 16px;font:700 14px 'WF',sans-serif;letter-spacing:.06em}
+.barra-instalar button.x{background:none;border:0;color:#8396a8;font-size:18px;padding:4px}

@@ -2,6 +2,7 @@
    fundos trocáveis por tela, janelas transparentes, menu fixo com zoom, cartas de mod completas, início (título, bolinhas, Android, assinatura),
    Rank maior, Crie sua build (arcanos, Riven, inimigos normal × Percurso de Aço, Warframe), Companheiros, Necramech, Archwing, Amps,
    Railjack, planeta girando com missões piscando. */
+const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\?v=(\d+)/)) || [])[1] || '';
 (function () {
   const N = window.NOVOS || { comp: [], ini: [], cw: [], amp: [], arcAmp: [], awHab: {} };
   const $q = s => document.querySelector(s);
@@ -49,7 +50,13 @@
   #criar{top:58px!important;z-index:15!important}
   #criar .jan{height:calc(100vh - 58px)!important}
   .topo{z-index:60!important}
-  .topo nav{overflow:visible!important}
+  /* menu com rolagem para o lado invisível (a barra não aparece) e letras maiores */
+  .topo nav{min-width:0;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;padding:10px 6px!important;align-items:center}
+  .topo nav::-webkit-scrollbar{display:none}
+  .topo nav button{flex:none;font-size:16px!important;letter-spacing:.16em!important;padding:8px 10px!important}
+  .topo nav button.android{color:#7dffb0!important;border:1px solid rgba(61,220,132,.55)!important;border-radius:4px;padding:6px 12px!important;margin-left:6px;background:rgba(61,220,132,.1)}
+  .topo nav button.android:hover{border-color:#3ddc84!important;text-shadow:0 0 6px #fff,0 0 14px #3ddc84}
+  .btn-baixar{display:none!important}
   .topo nav button{position:relative;transition:transform .2s ease,color .2s,text-shadow .2s}
   .topo nav button:hover{transform:scale(1.2);z-index:5;color:#fff;text-shadow:0 0 6px #fff,0 0 14px var(--cy),0 6px 10px rgba(0,0,0,.9)}
 
@@ -320,9 +327,7 @@
   }
   const ligarPontos = () => document.querySelectorAll('#pontos i').forEach((p, i) => p.onclick = ev => { ev.stopPropagation(); irNoticia(i); });
   const pontos = $q('#pontos'); if (pontos) { new MutationObserver(ligarPontos).observe(pontos, { childList: true }); ligarPontos(); }
-  /* botão de baixar no Android + assinatura */
-  const tc = $q('#capa .titulo-capa');
-  if (tc && !tc.querySelector('.bt-android')) tc.insertAdjacentHTML('beforeend', `<div><button class="bt-android" onclick="event.stopPropagation();(window.abrirBaixar||function(){})()"><span>📱</span><b>BAIXAR NO ANDROID</b><small>Instale o app no seu celular</small></button></div>`);
+  /* assinatura (o "Baixar no Android" fica no menu do topo, no fim deste arquivo) */
   const rod = $q('#capa .rodape-direitos');
   if (rod) rod.innerHTML = `© 2026 <b>Lucas</b> · Builds Warframes · Criado e desenvolvido por Lucas. Código, design, textos e organização das builds: todos os direitos reservados.<br>App de fã gratuito, sem ligação oficial com a Digital Extremes. Warframe, seus nomes e imagens © Digital Extremes Ltd. · Texturas de planetas: Solar System Scope (CC BY 4.0) e NASA.`;
 
@@ -674,6 +679,35 @@
     const en = PL_EN[ptNome] || (POS[ptNome] || [])[2];
     if (en && abrirVista(en, itemMapa, fontesMapa)) return; return _pl.apply(this, arguments);
   };
+
+  /* ================= MENU DO TOPO: "Baixar no Android" no fim + rolagem com a rodinha do mouse ================= */
+  document.querySelectorAll('.topo nav').forEach(nv => {
+    if (!nv.querySelector('.android')) { const b = document.createElement('button'); b.className = 'android'; b.textContent = '📱 Baixar no Android'; nv.appendChild(b); }
+    nv.querySelector('.android').onclick = e => { e.stopPropagation(); (window.abrirBaixar || function () { })(); };
+    nv.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { nv.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  });
+
+  /* ================= CELULAR: em pé e deitado, tudo do tamanho da tela =================
+     celular.css entra por último para valer por cima dos estilos das outras partes (no PC nada muda) */
+  const lc = document.createElement('link'); lc.rel = 'stylesheet'; lc.href = 'celular.css' + (VERSAO12 ? '?v=' + VERSAO12 : ''); document.head.appendChild(lc);
+
+  /* ================= DOWNLOAD FÁCIL: barra "INSTALAR" no celular (um toque) ================= */
+  const instalado = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+  const celular = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+  function mostraBarra() {
+    if (instalado || !celular || localStorage.bwBarraFechada || $q('.barra-instalar')) return;
+    document.body.insertAdjacentHTML('beforeend', `<div class="barra-instalar"><img src="img/icone-192.png" alt=""><div><b>Builds Warframes</b><small>Instale no celular: 1 toque, grátis</small></div><button class="inst">INSTALAR</button><button class="x" title="Fechar">✕</button></div>`);
+    const bar = $q('.barra-instalar');
+    bar.querySelector('.inst').onclick = async () => {
+      const p = window.pedidoInstalar;
+      if (p) { p.prompt(); try { const r = await p.userChoice; if (r && r.outcome === 'accepted') bar.remove(); } catch (e) { } }
+      else (window.abrirBaixar || function () { })();
+    };
+    bar.querySelector('.x').onclick = () => { localStorage.bwBarraFechada = 1; bar.remove(); };
+  }
+  addEventListener('beforeinstallprompt', () => setTimeout(mostraBarra, 300));
+  setTimeout(mostraBarra, 4000);
+  addEventListener('appinstalled', () => { const b = $q('.barra-instalar'); if (b) b.remove(); });
 
   /* ================= assinatura: quem criou ================= */
   console.log('%cBuilds Warframes · criado por Lucas · © 2026', 'color:#e2bd6e;font-weight:bold');
