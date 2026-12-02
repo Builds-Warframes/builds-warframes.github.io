@@ -709,6 +709,155 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   setTimeout(mostraBarra, 4000);
   addEventListener('appinstalled', () => { const b = $q('.barra-instalar'); if (b) b.remove(); });
 
+  /* ================= VÍDEO no fundo da tela inicial e no carregamento ================= */
+  const ehVideo = u => /\.(mp4|webm)(\?|$)/i.test(u || '');
+  const videoTag = u => `<video src="${u}" autoplay muted loop playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`;
+  ['slides', 'slides2'].forEach(id => document.querySelectorAll('#' + id + ' > div').forEach(d => {
+    const u = (d.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1];
+    if (ehVideo(u)) { d.style.backgroundImage = 'none'; d.insertAdjacentHTML('beforeend', videoTag(u)); }
+  }));
+  if (ehVideo(D.carregamento)) { const f = $q('#carregamento .fundo'); if (f) { f.style.backgroundImage = 'none'; f.innerHTML = videoTag(D.carregamento); } }
+
+  /* ================= JANELA DE ESCOLHER ARMA (imagem + nome, igual à tela Armas) ================= */
+  const CATN = { pri: 'Primária', sec: 'Secundária', mel: 'Corpo a corpo', agun: 'Arch-gun', amel: 'Arch-melee' };
+  const css2 = document.createElement('style');
+  css2.textContent = `
+  #escArma{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center}
+  #escArma.on{display:flex}
+  #escArma .jan{width:min(1040px,95vw);height:min(86vh,820px);display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(10,26,44,.98),rgba(4,10,20,.99));border:2px solid #e2bd6e;border-radius:10px;padding:16px 18px}
+  #escArma h3{margin:0;font:400 18px 'LogoB',sans-serif;letter-spacing:.1em;color:#e2bd6e;flex:1}
+  #escArma input{width:100%;padding:10px;margin:10px 0 6px;background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;font:15px 'WF',sans-serif}
+  #escArma .cats{display:flex;gap:6px;flex-wrap:wrap}
+  #escArma .lista{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px;padding:4px}
+  .ea{border:1px solid rgba(95,212,255,.25);background:linear-gradient(180deg,#1b2c40,#0a121e);cursor:pointer;text-align:center;padding:8px;transition:transform .15s,border-color .15s}
+  .ea img{width:100%;height:72px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(95,212,255,.35))}
+  .ea b{display:block;font-size:13px;color:var(--gold);margin-top:4px}.ea small{color:var(--dim);font-size:11px}
+  .ea:hover{transform:translateY(-3px);border-color:var(--cy)}
+  .vaz12{border:2px dashed rgba(95,212,255,.45);border-radius:6px;height:96px;display:flex;align-items:center;justify-content:center;color:#7fb3d6;cursor:pointer;font-size:16px;transition:background .15s,color .15s}
+  .vaz12:hover{background:rgba(95,212,255,.1);color:#fff;border-color:var(--cy)}
+  .btOuro{background:linear-gradient(180deg,#a7843a,#5a4417);border:1px solid #e2bd6e;color:#fff;font:700 13px 'WF',sans-serif;letter-spacing:.08em;padding:9px 14px;cursor:pointer;border-radius:6px;box-shadow:0 0 14px rgba(226,189,110,.35)}
+  .btOuro:hover{box-shadow:0 0 24px rgba(226,189,110,.8)}
+  .btCriarGrande{position:absolute;left:8%;right:8%;bottom:5%;z-index:6;font-size:17px!important;padding:15px!important}
+  .btVoto{background:linear-gradient(180deg,#1f8c4c,#0f5430);border:1px solid #7dffb0;color:#fff;font:700 12px 'WF',sans-serif;padding:7px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+  .btVoto.feito{background:#14301f;color:#7dffb0}
+  #votacao{overflow-y:auto}
+  #votacao .corpo{max-width:1100px;margin:0 auto;padding:76px 18px 40px}
+  .vlin{display:grid;grid-template-columns:50px 80px 1fr 220px 130px;gap:12px;align-items:center;padding:10px 12px;border:1px solid rgba(95,212,255,.2);background:rgba(4,10,18,.55);margin-bottom:8px}
+  .vlin .pos{font:900 24px 'WFLogo',serif;color:var(--gold);text-align:center}.vlin img{width:80px;height:60px;object-fit:contain}
+  .vlin b{color:#fff;font-size:16px}.vlin small{display:block;color:var(--dim);font-size:12px}
+  .vlin .bar{height:10px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}.vlin .bar i{display:block;height:100%;background:linear-gradient(90deg,#5fe6ff,#e2bd6e)}
+  @media (orientation:portrait) and (max-width:820px){.vlin{grid-template-columns:36px 56px 1fr 96px}.vlin .barra2{display:none}#escArma .lista{grid-template-columns:repeat(3,1fr)}}`;
+  document.head.appendChild(css2);
+  document.body.insertAdjacentHTML('beforeend', `<div id="escArma"><div class="jan"><div style="display:flex;align-items:center;gap:10px"><h3>🔫 Escolher arma</h3><button class="b2" onclick="fechaEscArma()">✕ Fechar</button></div>
+    <input id="escBusca" placeholder="Buscar arma (português ou inglês)…" autocomplete="off"><div class="cats" id="escCats"></div><div class="lista" id="escLista"></div></div></div>`);
+  let escCb = null, escCat = 'pri', escSo = null;
+  const imgArma = a => a.img;
+  function desenhaEsc() {
+    const q = ($q('#escBusca').value || '').toLowerCase().trim();
+    $q('#escCats').innerHTML = (escSo || Object.keys(CATN)).map(c => `<button class="b2 ${c === escCat ? 'on' : ''}" onclick="escCatSet('${c}')">${CATN[c]}</button>`).join('');
+    $q('#escLista').innerHTML = D.armas.filter(a => a.c === escCat && (!q || (a.en + ' ' + a.pt).toLowerCase().includes(q))).sort((x, y) => x.pt.localeCompare(y.pt))
+      .map(a => `<div class="ea" onclick="escPega(${D.armas.indexOf(a)})"><img loading="lazy" src="${imgArma(a)}" alt=""><b>${a.pt}</b><small>${CATN[a.c]}</small></div>`).join('') || '<p style="color:var(--dim)">Nenhuma arma encontrada.</p>';
+  }
+  window.escCatSet = c => { escCat = c; desenhaEsc(); };
+  window.escPega = i => { const a = D.armas[i]; fechaEscArma(); if (escCb) escCb(a); };
+  window.fechaEscArma = () => $q('#escArma').classList.remove('on');
+  window.escolherArmaJanela = (cats, cb) => { escSo = cats || null; escCat = (cats || ['pri'])[0]; escCb = cb; $q('#escBusca').value = ''; desenhaEsc(); $q('#escArma').classList.add('on'); setTimeout(() => $q('#escBusca').focus(), 50); };
+  $q('#escBusca').oninput = desenhaEsc;
+  $q('#escArma').onclick = e => { if (e.target.id === 'escArma') fechaEscArma(); };
+
+  /* ================= WARFRAME: sem armas automáticas — a pessoa escolhe ================= */
+  const ARM_KEY = 'bwArmasWF';
+  const armasDe = wf => (JSON.parse(localStorage[ARM_KEY] || '{}')[wf] || {});
+  const salvaArma = (wf, c, en) => { const t = JSON.parse(localStorage[ARM_KEY] || '{}'); (t[wf] = t[wf] || {})[c] = en; localStorage[ARM_KEY] = JSON.stringify(t); };
+  let wfAtual = null;
+  function caixaArma(c, top) {
+    const en = armasDe(wfAtual)[c], a = en && D.armas.find(x => x.en === en);
+    const corpo = a ? `<div class="cab"><img src="${a.img}" alt=""><div><b>${a.pt}</b><small>ESCOLHIDA POR VOCÊ · ${(a.perfil || '').toUpperCase()}</small><div class="bar"><i></i></div></div></div>
+      <div class="st"><span>DANO <b>${a.st.dano}</b></span><span>CRIT <b>${Math.round(a.st.cc * 100)}%</b></span><span>STATUS <b>${Math.round(a.st.sc * 100)}%</b></span></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="btOuro" onclick="event.stopPropagation();criarBuildCom(${D.armas.indexOf(a)})">⚒ Criar build</button><button class="b2" onclick="event.stopPropagation();trocaArmaWF('${c}')">Trocar</button></div>`
+      : `<div class="vaz12" onclick="event.stopPropagation();trocaArmaWF('${c}')">＋ Escolher arma</div>`;
+    return `<div class="cx armabox" style="top:${top}" data-c="${c}" onclick="${a ? `abrirModal(${{ pri: 1, sec: 2, mel: 3 }[c]})` : `trocaArmaWF('${c}')`}"><div class="tit">${CATN[c]}</div>${corpo}</div>`;
+  }
+  function secaoArma(c) {
+    const en = armasDe(wfAtual)[c], a = en && D.armas.find(x => x.en === en);
+    return a ? NOTA + blocoBuildArma(a) + `<div style="margin-top:10px"><button class="btOuro" onclick="criarBuildCom(${D.armas.indexOf(a)})">⚒ Criar a minha build com ${a.pt}</button></div>`
+      : `<div class="cartao hud"><h4>${CATN[c]}</h4><p>Nenhuma arma escolhida. Escolha a sua arma para ver as builds e criar a sua.</p><button class="btOuro" onclick="trocaArmaWF('${c}')">＋ Escolher arma</button></div>`;
+  }
+  function refazArmasWF() {
+    const tops = { pri: '72px', sec: 'calc(72px + 30vh - 20px)', mel: 'calc(72px + 60vh - 40px)' };
+    document.querySelectorAll('#arsenal .armabox').forEach(b => b.remove());
+    $q('#arsenal').insertAdjacentHTML('beforeend', Object.keys(tops).map(c => caixaArma(c, tops[c])).join(''));
+    const secs = document.querySelectorAll('#conteudo .secao');
+    ['pri', 'sec', 'mel'].forEach((c, i) => { if (secs[i + 1]) secs[i + 1].innerHTML = secaoArma(c); });
+    const esc = ['pri', 'sec', 'mel'].map(c => armasDe(wfAtual)[c]).filter(Boolean);
+    if (secs[5]) secs[5].innerHTML = `<div class="cartao hud"><h4>Armas de ${wfAtual}</h4><p>${esc.length ? 'Suas armas para este Warframe: <b style="color:#fff">' + esc.join(', ') + '</b>.' : 'Você ainda não escolheu armas para este Warframe. Use as caixas Primária, Secundária e Corpo a corpo.'}</p></div>`;
+  }
+  window.trocaArmaWF = c => escolherArmaJanela([c], a => { salvaArma(wfAtual, c, a.en); refazArmasWF(); });
+  const _wf12 = abrirWF;
+  abrirWF = function (nome) { const r = _wf12.apply(this, arguments); wfAtual = (D.warframes.find(w => w.en === nome) || {}).en || nome; if ($q('#arsenal')) refazArmasWF(); return r; };
+  window.abrirWF = abrirWF;
+
+  /* ================= CRIAR BUILD: botão grande na arma + "Escolher arma" no Crie sua build ================= */
+  window.criarBuildCom = i => { fecharDet(); abrirCriar(); if (cb2.modo !== 'arma') { const b = $q('.cb2-modo [data-m=arma]'); if (b) b.click(); } escolherArma(D.armas[i]); };
+  const _arma12 = abrirArma;
+  abrirArma = function (i) {
+    const r = _arma12.apply(this, arguments); const a = typeof i === 'number' ? D.armas[i] : i;
+    const h = $q('#detalhe .det-heroi');
+    if (h && a && !h.querySelector('.btCriarGrande')) h.insertAdjacentHTML('beforeend', `<button class="btOuro btCriarGrande" onclick="criarBuildCom(${D.armas.indexOf(a)})">⚒ CRIAR BUILD COM ${a.pt.toUpperCase()}</button>`);
+    document.querySelectorAll('#conteudo .build h3').forEach(t => { const nome = (t.childNodes[0] || {}).textContent || ''; if (!t.querySelector('.btVoto') && nome) t.insertAdjacentHTML('beforeend', botaoVoto('builds', `${a.en} · ${nome.trim()}`, '👍 Votar')); });
+    return r;
+  };
+  window.abrirArma = abrirArma;
+  const topoCb = $q('#criar .cb-topo');
+  if (topoCb && !$q('#cbEscArma')) $q('#cbArma').insertAdjacentHTML('beforebegin', `<button class="btOuro" id="cbEscArma" onclick="escolherArmaJanela(null,a=>escolherArma(a))">🔫 Escolher arma</button>`);
+
+  /* ================= VOTAÇÃO DA COMUNIDADE ================= */
+  const F12 = D.form || null, VOTOS = D.votos || { warframes: {}, armas: {}, builds: {} };
+  const aparelho = localStorage.bwAparelho || (localStorage.bwAparelho = Math.random().toString(36).slice(2, 12));
+  const meusVotos = () => JSON.parse(localStorage.bwVotos || '{}');
+  function botaoVoto(cat, item, txt) { const m = meusVotos()[cat] === item; return `<button class="btVoto ${m ? 'feito' : ''}" data-vc="${cat}" data-vi="${String(item).replace(/"/g, '&quot;')}" onclick="event.stopPropagation();votar(this.dataset.vc,this.dataset.vi)">${m ? '✔ Seu voto' : (txt || '👍 Votar')}</button>`; }
+  window.votar = async (cat, item) => {
+    const v = meusVotos(); v[cat] = item; localStorage.bwVotos = JSON.stringify(v);
+    document.querySelectorAll(`.btVoto[data-vc="${cat}"]`).forEach(b => { const m = b.dataset.vi === item; b.classList.toggle('feito', m); b.textContent = m ? '✔ Seu voto' : '👍 Votar'; });
+    if (F12) { try { const c = new URLSearchParams(); c.append(F12.campo, ['BW1V', cat, item, aparelho].join('|')); await fetch(F12.acao, { method: 'POST', mode: 'no-cors', body: c }); } catch (e) { } }
+    if ($q('#votacao.ativa')) desenhaVotacao();
+  };
+  const listaCat = cat => cat === 'warframes' ? D.warframes.map(w => ({ n: w.en, img: w.img, s: w.pt !== w.en ? w.pt : 'Warframe' }))
+    : cat === 'armas' ? D.armas.map(a => ({ n: a.en, img: a.img, s: CATN[a.c] || '' }))
+      : D.armas.flatMap(a => a.builds.map(b => ({ n: `${a.en} · ${b.nome}`, img: a.img, s: b.manual ? 'aprovada pelo admin' : 'build do app' })));
+  let vtCat = 'warframes', vtBusca = '';
+  if (!$q('#votacao')) {
+    const sv = document.createElement('section'); sv.className = 'tela'; sv.id = 'votacao';
+    sv.innerHTML = `<div class="estrelas" style="opacity:.3"></div><div class="topo">${($q('#armas .topo') || {}).innerHTML || TOPO}</div><div class="corpo">
+      <div class="bemvindo" style="position:static;max-width:none"><h2>🏆 VOTAÇÃO DA COMUNIDADE</h2><p>Vote no melhor Warframe, na melhor arma e na melhor build. 1 voto por aparelho em cada categoria (dá para trocar).</p></div>
+      <div class="cartao hud" id="vtAviso" style="margin:10px 0"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0" id="vtAbas"></div>
+      <input id="vtBusca" placeholder="Procurar para votar (nome do Warframe, arma ou build)…" style="width:100%;padding:11px;margin-bottom:10px;background:rgba(0,0,0,.4);border:1px solid var(--line);color:#fff;font:15px 'WF',sans-serif">
+      <div id="vtLista"></div><div style="text-align:center;margin-top:14px"><button class="btOuro" onclick="abrirCriar()">⚒ Criar minha build e participar da votação</button></div></div>`;
+    document.body.appendChild(sv);
+    sv.querySelectorAll('.topo nav button[data-t]').forEach(b => b.onclick = () => ir(b.dataset.t));
+    const vt = sv.querySelector('.topo .voltar'); if (vt) vt.onclick = e => { e.preventDefault(); typeof voltar === 'function' ? voltar() : ir('capa'); };
+    const an = sv.querySelector('.topo nav .android'); if (an) an.onclick = () => (window.abrirBaixar || function () { })();
+    $q('#vtBusca').oninput = e => { vtBusca = e.target.value.toLowerCase().trim(); desenhaVotacao(); };
+  }
+  window.vtCatSet = c => { vtCat = c; desenhaVotacao(); };
+  function desenhaVotacao() {
+    $q('#vtAviso').innerHTML = F12 ? '<p>Os votos de todo mundo entram no ranking quando o app é atualizado (algumas vezes por dia).</p>' : '<p>🔧 A votação geral será ligada em breve. Por enquanto seu voto fica guardado neste aparelho.</p>';
+    $q('#vtAbas').innerHTML = [['warframes', '🧍 Warframes'], ['armas', '🔫 Armas'], ['builds', '⚒ Builds']].map(([c, t]) => `<button class="b2 ${c === vtCat ? 'on' : ''}" onclick="vtCatSet('${c}')">${t}</button>`).join('');
+    const meu = meusVotos()[vtCat], V = VOTOS[vtCat] || {};
+    let l = listaCat(vtCat).map(x => ({ ...x, v: (V[x.n] || 0) + (meu === x.n ? 1 : 0) }));
+    l = vtBusca ? l.filter(x => (x.n + ' ' + x.s).toLowerCase().includes(vtBusca)).slice(0, 40) : l.filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 30);
+    const max = Math.max(1, ...l.map(x => x.v));
+    $q('#vtLista').innerHTML = l.map((x, i) => `<div class="vlin"><span class="pos">${vtBusca ? '' : (i + 1) + 'º'}</span><img loading="lazy" src="${x.img}" alt=""><div><b>${x.n}</b><small>${x.s}</small></div>
+      <div class="barra2"><div class="bar"><i style="width:${x.v / max * 100}%"></i></div><small style="margin-top:4px">${x.v} voto(s)</small></div>${botaoVoto(vtCat, x.n)}</div>`).join('')
+      || `<div class="cartao hud"><p>${vtBusca ? 'Nada encontrado.' : 'Ainda não há votos nesta categoria. Procure acima e dê o primeiro voto!'}</p></div>`;
+  }
+  const _ir12 = ir; ir = function (id) { const r = _ir12.apply(this, arguments); if (id === 'votacao') desenhaVotacao(); return r; };
+  document.querySelectorAll('.topo nav').forEach(nv => { if (!nv.querySelector('[data-t="votacao"]')) { const b = document.createElement('button'); b.dataset.t = 'votacao'; b.textContent = 'Votação'; b.onclick = () => ir('votacao'); const ref = nv.querySelector('.android'); ref ? nv.insertBefore(b, ref) : nv.appendChild(b); } });
+  if (opc && !opc.querySelector('[data-vt]')) opc.insertAdjacentHTML('beforeend', `<button class="op" data-vt="1" onclick="ir('votacao')" style="--c:#ffd27a"><div class="arte" style="background-image:url(img/fundos/f14.jpg)"></div><img class="fg" src="img/wf/PaxDuviricus.png" alt=""><div class="rot"><b>Votação</b><small>Vote no melhor Warframe, arma e build</small></div></button>`);
+  /* no Crie sua build: colocar a build na votação = enviar a build (ela entra como build da comunidade) */
+  const _cc12 = calcCriar;
+  calcCriar = function () { const r = _cc12.apply(this, arguments); const env = $q('#cbEnviar'); if (env && !$q('#cbVotacao')) env.insertAdjacentHTML('afterend', `<button class="btVoto" id="cbVotacao" style="font-size:15px;padding:12px 16px" onclick="document.getElementById('cbEnviar').click()">🏆 Colocar minha build na votação</button>`); return r; };
+
   /* ================= assinatura: quem criou ================= */
   console.log('%cBuilds Warframes · criado por Lucas · © 2026', 'color:#e2bd6e;font-weight:bold');
 })();
