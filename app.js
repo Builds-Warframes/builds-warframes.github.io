@@ -262,10 +262,17 @@ $('#imgNecraMenu').src = (D.necramechs[1] || D.necramechs[0]).img;
 $('#listaNec').innerHTML = D.necramechs.map(n => `<button class="nec" onclick="abrirNec('${n.en}')"><img src="${n.img}" alt=""><div class="rot"><b>${n.en.toUpperCase()}</b><small>${n.hab.join(' · ')}</small></div></button>`).join('');
 function abrirNec(n) {
   const x = D.necramechs.find(a => a.en === n);
-  const b = `${NOTA}<div class="build hud"><h3>Build Nuke<span class="rank">#1</span></h3><div class="mods cartas">${x.mods.map(y => m(y)).join('')}</div></div>`;
+  /* a arma mais forte para o Necramech fica JUNTO dele, com a build nuke completa (pedido do Lucas, 03/12/2026) */
+  const ags = D.armas.filter(a => a.c === 'agun').sort((p, q) => q.builds[0].calc.dps - p.builds[0].calc.dps), ag = ags[0], gb = ag && ag.builds[0];
+  const armaN = ag ? `<div class="build hud"><h3>Arma mais forte para ele · Build Nuke<span class="rank">${fmt(gb.calc.dps)} DPS</span></h3>
+    <div style="display:flex;gap:14px;align-items:center;margin:6px 0 10px"><img src="${ag.img}" style="width:200px;max-height:90px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(255,122,42,.6))"><div><b style="font-size:20px;color:#fff">${ag.en}</b><br><small style="color:var(--dim)">Arch-gun que o Necramech usa (arma pesada). Build de maior dano calculada com os números reais do jogo.</small></div></div>
+    <div class="mods cartas">${gb.mods.map(y => m(y)).join('')}</div>
+    <div class="meta" style="margin-top:8px"><span>Dano por golpe: <b>${fmt(gb.calc.golpe)}</b></span> <span>Crítico: <b>${gb.calc.cc}%</b></span> <span>Multiplicador: <b>${gb.calc.cm}x</b></span> <span>Formas: <b>${gb.formas}</b></span></div>
+    <small style="color:var(--dim)">Outras opções fortes: ${ags.slice(1, 4).map(a => `<a href="#" style="color:#fff" onclick="abrirArma(${D.armas.indexOf(a)});return false">${a.en}</a> (${fmt(a.builds[0].calc.dps)} DPS)`).join(' · ')}</small></div>` : '';
+  const b = `${NOTA}<div class="build hud"><h3>Build Nuke do Necramech<span class="rank">#1</span></h3><div class="mods cartas">${x.mods.map(y => m(y)).join('')}</div></div>${armaN}`;
   const h = `<div class="cartao hud"><h4>Habilidades de ${n}</h4><ol>${x.hab.map(a => `<li><b style="color:#fff">${a}</b></li>`).join('')}</ol></div>`;
   const ar = `<div class="cartao hud"><h4>Armas de Necramech (Arch-guns, DPS calculado)</h4><ol>${D.armas.filter(a => a.c === 'agun').sort((p, q) => q.builds[0].calc.dps - p.builds[0].calc.dps).slice(0, 8).map(a => `<li><a href="#" style="color:#fff" onclick="abrirArma(${D.armas.indexOf(a)});return false">${a.en}</a> — ${fmt(a.builds[0].calc.dps)} DPS</li>`).join('')}</ol></div>`;
-  textoFala = n + '. Necramech. Build Nuke com ' + x.mods.slice(0, 3).join(', ');
+  textoFala = n + '. Necramech. Build Nuke com ' + x.mods.slice(0, 3).join(', ') + (ag ? '. Arma mais forte para ele: ' + ag.en : '');
   abrirDet(n, 'Necramech', x.img, [['Build Nuke', b], ['Habilidades', h], ['Armas de Necramech', ar], ['Farmar / Comprar', blocoFarm(x)]]);
 }
 $('#arcAmp').innerHTML = ['Magus Elevate', 'Magus Lockdown', 'Virtuos Null', 'Virtuos Tempo'].map(x => m(x, 'arc')).join('');

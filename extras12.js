@@ -16,7 +16,7 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
     necramech: 'img/mundo/deimos.jpg', necra_tit: 'img/menu/necra_a.jpg', archwing: 'img/fundos_telas/espaco.jpg', archwing_det: 'img/fundos_telas/archwing_janela.jpg',
     amps: 'img/fundos_telas/amps.jpg', railjack: 'img/menu/railjack_b.jpg', railjack_in: 'img/railjack.jpg',
     planetas: 'img/fundos_telas/espaco.jpg', planeta: 'img/fundos_telas/espaco.jpg', reliquias: 'img/fundos_telas/espaco.jpg',
-    warframes: 'img/capa.jpg', farmar: 'img/fundos_telas/espaco.jpg' };
+    warframes: 'img/capa.jpg', farmar: 'img/fundos_telas/espaco.jpg', sobre: 'img/capa.jpg', guias: 'img/fundos_telas/espaco.jpg' };
   const FT = Object.assign({}, FUNDO_PADRAO, window.TELAS_FUNDO || {});
   window.FUNDOS_TELAS = FT; window.FUNDOS_PADRAO = FUNDO_PADRAO;
   const raiz = document.documentElement;
@@ -31,6 +31,9 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   #armas{background:${VEU},var(--f-armas) center/cover!important}
   #warframes{background:${VEU},var(--f-warframes) center/cover!important}
   #farmar{background:${VEU},var(--f-farmar) center/cover!important}
+  #guias{background:${VEU},var(--f-guias) center/cover!important}
+  #sobre{background:${VEU},var(--f-sobre) center/cover!important}
+  ${(window.TELAS_FUNDO || {}).sobre ? '#sobre .slides{display:none!important}' : ''}
   #necramech{background:${VEU},var(--f-necramech) center/cover!important}
   #archwing{background:${VEU},var(--f-archwing) center/cover!important}
   #amps{background:${VEU},var(--f-amps) center/cover!important}
