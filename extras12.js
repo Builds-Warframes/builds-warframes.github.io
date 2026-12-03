@@ -12,10 +12,11 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
 
   /* ================= FUNDOS DE CADA TELA (o admin troca em Artes e imagens) ================= */
   const FUNDO_PADRAO = {
-    rankings: 'img/fundos/f14.jpg', criar: 'img/mundo/criar_fundo.jpg', armas: 'img/menu/armas.jpg', companheiros: 'img/fundos/f05.jpg',
+    rankings: 'img/capa.jpg', criar: 'img/mundo/criar_fundo.jpg', armas: 'img/menu/armas.jpg', companheiros: 'img/capa.jpg',
     necramech: 'img/mundo/deimos.jpg', necra_tit: 'img/menu/necra_a.jpg', archwing: 'img/fundos_telas/espaco.jpg', archwing_det: 'img/fundos_telas/archwing_janela.jpg',
     amps: 'img/fundos_telas/amps.jpg', railjack: 'img/menu/railjack_b.jpg', railjack_in: 'img/railjack.jpg',
-    planetas: 'img/fundos_telas/espaco.jpg', planeta: 'img/fundos_telas/espaco.jpg', reliquias: 'img/fundos/f03.jpg' };
+    planetas: 'img/fundos_telas/espaco.jpg', planeta: 'img/fundos_telas/espaco.jpg', reliquias: 'img/fundos_telas/espaco.jpg',
+    warframes: 'img/capa.jpg', farmar: 'img/fundos_telas/espaco.jpg' };
   const FT = Object.assign({}, FUNDO_PADRAO, window.TELAS_FUNDO || {});
   window.FUNDOS_TELAS = FT; window.FUNDOS_PADRAO = FUNDO_PADRAO;
   const raiz = document.documentElement;
@@ -28,6 +29,8 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   /* fundos por tela */
   #rankings{background:${VEU},var(--f-rankings) center/cover!important}
   #armas{background:${VEU},var(--f-armas) center/cover!important}
+  #warframes{background:${VEU},var(--f-warframes) center/cover!important}
+  #farmar{background:${VEU},var(--f-farmar) center/cover!important}
   #necramech{background:${VEU},var(--f-necramech) center/cover!important}
   #archwing{background:${VEU},var(--f-archwing) center/cover!important}
   #amps{background:${VEU},var(--f-amps) center/cover!important}
@@ -236,14 +239,26 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   /* ===== Planetas: inteiros, brilhando ===== */
   #gradePl .gp img.pl12{object-fit:contain!important;filter:drop-shadow(0 0 14px var(--g,#5fd4ff))!important;animation:flut12 7s ease-in-out infinite}
   @keyframes flut12{50%{translate:0 -6px}}
-  .hot{animation:pisca12 1.1s ease-in-out infinite}
-  @keyframes pisca12{50%{box-shadow:0 0 0 6px rgba(95,230,255,.25),0 0 40px rgba(95,230,255,.9)}}
+  /* PEDIDO DO LUCAS: só UMA luz forte piscando no centro do planeta (sem anéis, sem bolas, nada saindo do planeta) */
+  .hot{animation:none!important;box-shadow:none!important;background:none!important}
+  .hot::after{display:none!important}
+  .hot::before{inset:auto!important;left:50%!important;top:50%!important;width:14px!important;height:14px!important;margin:-7px 0 0 -7px;border:0!important;
+    background:radial-gradient(circle,#fff 0,#dffaff 30%,#5fe6ff 60%,rgba(95,230,255,0) 72%)!important;
+    box-shadow:0 0 10px 3px rgba(150,240,255,.9),0 0 22px 6px rgba(95,230,255,.55)!important;animation:luzPlaneta 1s ease-in-out infinite!important;transform:none!important}
+  .hot.sel::before{animation:none!important;opacity:1!important}
+  @keyframes luzPlaneta{0%,100%{opacity:.15}50%{opacity:1}}
 
   /* vista do planeta (como no mapa do jogo): planeta girando + missões + alerta piscando */
   #pvista{position:fixed;left:0;right:0;top:58px;bottom:0;z-index:70;display:none;overflow:auto;background:${VEU},var(--f-planeta) center/cover}
   #pvista.on{display:block}
   #pvista .pv{display:grid;grid-template-columns:1fr 430px;gap:16px;align-items:start;padding:16px 24px 30px}
   .mapa-pl{position:relative;width:100%;aspect-ratio:1000/860;max-height:calc(100vh - 110px);margin:0 auto}
+  .mapa-real12{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 110px);margin:0 auto;background:#070b14 center/100% 100% no-repeat;border:1px solid rgba(95,230,255,.25);border-radius:6px;box-shadow:0 0 30px rgba(0,0,0,.6)}
+  .mapa-real12 .pr{position:absolute;width:3.4%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer;padding:0;min-width:0;height:auto}
+  .mapa-real12 .pr i{position:absolute;inset:22%;border-radius:50%}
+  .mapa-real12 .pr:hover i{box-shadow:0 0 0 2px #5fe6ff,0 0 12px #5fe6ff}
+  .mapa-real12 .pr.alvo i{inset:auto;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;background:radial-gradient(circle,#fff 0,#fff1c8 35%,#ffcf6a 60%,rgba(255,207,106,0) 72%);
+    box-shadow:0 0 10px 3px rgba(255,220,140,.9),0 0 20px 6px rgba(255,190,80,.5);animation:luzPlaneta 1s ease-in-out infinite}
   .globo{position:absolute;left:15%;top:13%;width:60%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--tex) 0 0/auto 100% repeat-x;animation:gira12 90s linear infinite;
     box-shadow:0 0 60px color-mix(in srgb,var(--g) 55%,transparent),0 0 140px color-mix(in srgb,var(--g) 18%,transparent)}
   @keyframes gira12{to{background-position-x:-200%}}
@@ -653,6 +668,15 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
   window.pvAlvo = n => { pv.item = pv.item === n ? null : n; pv.fontes = null; desenhaVista(); };
   window.pvAba = i => { pv.aba = i; desenhaVista(); };
   window.pvFecha = () => $q('#pvista').classList.remove('on');
+  /* MAPA REAL do jogo (capturas do Lucas, limpas): imagem do Star Chart + os pontos do item piscando no lugar certo */
+  const normNo = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  function mapaReal(P, marc) {
+    const R = (window.MAPAS_REAIS || {})[P.pt]; if (!R) return '';
+    const alvos = new Set(Object.keys(marc || {}).map(normNo));
+    const pontos = R.nos.map(n => { const on = alvos.has(normNo(n.en)) || alvos.has(normNo(n.pt));
+      return `<button class="pr ${on ? 'alvo' : ''}" style="left:${n.x}%;top:${n.y}%" title="${n.pt}" onclick="pvMissao('${aspas(n.en)}')"><i></i></button>`; }).join('');
+    return `<div class="mapa-real12" style="background-image:url(${R.img})">${pontos}</div>`;
+  }
   function desenhaVista() {
     const P = PLANETAS.find(p => p.en === pv.en), g = COR[pv.en] || '#5fd4ff', tx = TEX[pv.en] || ['moon', 'grayscale(.6)'];
     const nos = [...new Set(P.missoes.map(m => baseNo(m.no)))], tipos = {}; P.missoes.forEach(m => { tipos[baseNo(m.no)] = tipos[baseNo(m.no)] || m.tipo; });
@@ -669,9 +693,9 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
     const onde = pv.item ? `<div class="onde12"><b>${pv.item}</b> cai em ${Object.keys(marc).length} missão(ões) de ${P.pt}:${Object.values(marc).flat().map(r => `<div>📍 <b>${r.no}</b> · ${r.tipo || ''}${r.rot ? ' · rotação ' + r.rot : ''}${r.c ? ' · ' + r.c + '%' : ''}</div>`).join('')}</div>`
       : '<div class="onde12" style="color:var(--dim)">Clique num mod, relíquia ou peça: as missões onde ele cai piscam no planeta.</div>';
     $q('#pvista').innerHTML = `<div class="pv" style="--g:${g}"><div><button class="b2" onclick="pvFecha()">← Voltar</button>
-      <div class="mapa-pl"><div class="globo" style="--tex:url(img/planetas3d/${tx[0]}.jpg);${tx[1] ? 'filter:' + tx[1] : ''}"></div>${svg}<div class="pl-nome">${P.pt.toUpperCase()}</div>
+      ${mapaReal(P, marc) || `<div class="mapa-pl"><div class="globo" style="--tex:url(img/planetas3d/${tx[0]}.jpg);${tx[1] ? 'filter:' + tx[1] : ''}"></div>${svg}<div class="pl-nome">${P.pt.toUpperCase()}</div>
       ${Object.values(L.jun).map(j => `<div class="no junc" style="left:${j[0]}%;top:${j[1]}%"><i></i><span>${j[2]}</span></div>`).join('')}
-      ${nos.filter(n => L.pos[n]).map(n => `<div class="no ${ESPACO.test(n) ? 'rj' : ''} ${marc[n] ? 'alvo' : ''}" style="left:${L.pos[n][0]}%;top:${L.pos[n][1]}%" onclick="pvMissao('${aspas(n)}')"><i></i><span>${n}</span><em>${tipos[n] || ''}</em></div>`).join('')}</div></div>
+      ${nos.filter(n => L.pos[n]).map(n => `<div class="no ${ESPACO.test(n) ? 'rj' : ''} ${marc[n] ? 'alvo' : ''}" style="left:${L.pos[n][0]}%;top:${L.pos[n][1]}%" onclick="pvMissao('${aspas(n)}')"><i></i><span>${n}</span><em>${tipos[n] || ''}</em></div>`).join('')}</div>`}</div>
       <div class="cartao hud lado-pl"><h4>${P.pt} · ${P.missoes.length} missões</h4><div class="abas2">${['Mods (' + mods.length + ')', 'Relíquias (' + rel.length + ')', 'Forja (' + forja.length + ')', 'Recursos', 'Missões'].map((t, i) => `<button class="${i === ab ? 'on' : ''}" onclick="pvAba(${i})">${t}</button>`).join('')}</div>
       <div style="max-height:52vh;overflow:auto">${lista}</div>${onde}<div class="credito12">Texturas: Solar System Scope (CC BY 4.0) e NASA.</div></div></div>`;
   }
