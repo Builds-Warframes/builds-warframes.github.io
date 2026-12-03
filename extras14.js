@@ -36,7 +36,7 @@
     const atr = b.atr ? `<span class="wb-atr">Força <b>${b.atr.forca}</b> · Duração <b>${b.atr.dur}</b> · Alcance <b>${b.atr.alc}</b> · Eficiência <b>${b.atr.efi}</b> · ${b.formas} Formas</span>` : '';
     const arcs = (b.arc || []).slice(0, 2);
     return `<button class="wb-min" title="Mostrar/esconder" onclick="this.parentNode.classList.toggle('fechado')">▾</button>
-      <div class="wb-cab"><b>BUILD SUGERIDA</b>${b.manual ? '<span style="font-size:11px;color:#9dffbd">✔ build do admin</span>' : w.aprovada ? '<span style="font-size:11px;color:#9dffbd">✔ aprovada pelo admin</span>' : ''}${w.builds.map((x, k) => `<button class="wb-op ${k === i ? 'on' : ''}" onclick="wfOpcao(${k})">Opção ${k + 1} · ${x.nome}</button>`).join('')}${atr}</div>
+      <div class="wb-cab"><b>BUILD SUGERIDA</b>${w.builds.map((x, k) => `<button class="wb-op ${k === i ? 'on' : ''}" onclick="wfOpcao(${k})">Opção ${k + 1} · ${x.nome}</button>`).join('')}${atr}</div>
       <div class="wb-cartas">${b.mods.map(n => `<div class="wb-c" title="${n}" onclick="pop&&pop(event,'${n.replace(/'/g, "\\'")}')"><img src="img/mods/${chave(n)}.png" loading="lazy" onerror="this.style.opacity=.15"><small>${(Dd.mods && Dd.mods[n] && Dd.mods[n].pt) || n}</small></div>`).join('')}
         ${arcs.length ? `<div class="wb-sep"></div>${arcs.map(n => `<div class="wb-c" title="${n}"><img src="${arcImg(n)}" loading="lazy" onerror="this.style.opacity=.15"><small>${n}</small></div>`).join('')}` : '<div class="wb-sep"></div><small style="color:var(--dim);align-self:center">Build iniciante: sem arcanos</small>'}</div>
       <div class="wb-habs">${(w.hab || []).slice(0, 4).map((h, k) => { const d = (H.find(x => x.n === h) || H[k] || {}).d || ''; return `<div class="wb-hab"><b>${k + 1} · ${h}</b><div>${d}</div></div>`; }).join('')}</div>`;
@@ -57,8 +57,12 @@
     const im = new Image(); im.onload = () => atualWF === w && usa(arte);
     im.onerror = () => { const i2 = new Image(); i2.onload = () => atualWF === w && usa(alt); i2.src = alt; };
     im.src = arte;
-    let el = $q('#wfBuild'); if (!el) { el = document.createElement('div'); el.id = 'wfBuild'; det.appendChild(el); }
+    let el = $q('#wfBuild'); if (!el) { el = document.createElement('div'); el.id = 'wfBuild'; }
+    /* logo depois da imagem do Warframe: no celular em pé a build fica no fluxo da tela, abaixo dele */
+    const heroi = det.querySelector('.det-heroi'); if (heroi) heroi.after(el); else det.appendChild(el);
     if (w.builds && w.builds.length) el.innerHTML = painel(w, 0); else el.remove();
+    /* celular deitado (tela baixa): começa recolhida para não tampar o Warframe; o ▾ abre */
+    el.classList.toggle('fechado', matchMedia('(orientation:landscape) and (max-height:520px)').matches);
     return r;
   };
   /* sair do Warframe (arma, outra tela): o painel e a arte somem */
