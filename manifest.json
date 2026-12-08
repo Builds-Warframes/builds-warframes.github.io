@@ -7,7 +7,9 @@
  "orientation": "any",
  "background_color": "#060a12",
  "theme_color": "#060a12",
- "description": "Builds Nuke do Warframe com dados reais, atualizadas automaticamente.",
+ "description": "As melhores builds de Warframe em português, gratuito e atualizado toda segunda-feira. Para iniciantes e jogadores experientes.",
+ "lang": "pt-BR",
+ "categories": ["games", "utilities"],
  "icons": [
   {
    "src": "img/icone-192.png",

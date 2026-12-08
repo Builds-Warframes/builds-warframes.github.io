@@ -142,7 +142,8 @@
     atualIt = it;
     const fsMapa = fontesMapaDe(it), pls = [...new Set(fsMapa.map(f => f.p))];
     const wiki = 'https://wiki.warframe.com/w/' + encodeURIComponent((it.pai || it.en).replace(/ /g, '_'));
-    const botoes = `<div style="margin-bottom:10px">${pls.length ? `<button class="fm-bt" onclick="mapaFarm()">🪐 Ver no mapa (${pls.length} planeta${pls.length > 1 ? 's' : ''} piscando)</button>` : ''}
+    const comoEn = window.COMO && (window.COMO[it.en] ? it.en : window.COMO[it.pai] ? it.pai : '');   // guia "Como conseguir" (extras18.js)
+    const botoes = `<div style="margin-bottom:10px">${comoEn ? `<button class="fm-bt" style="background:linear-gradient(180deg,#d6a84a,#8c6520);color:#140c00;font-weight:700" onclick="abrirComoNome('${jsq(comoEn)}')">📘 Como conseguir: passo a passo, peças e mapa</button>` : ''}${pls.length ?`<button class="fm-bt" onclick="mapaFarm()">🪐 Ver no mapa (${pls.length} planeta${pls.length > 1 ? 's' : ''} piscando)</button>` : ''}
       ${it.pai ? `<button class="fm-bt" onclick="abrirFarmNome('${jsq(it.pai)}')">↑ Ver ${esc((PORNOME[it.pai] || {}).pt || it.pai)} inteiro</button>` : ''}
       <button class="fm-bt" onclick="window.open('${wiki}','_blank')">📖 Ver na Wiki oficial</button></div>`;
     const abas = [['Onde conseguir', botoes + blocoFontes(it)]];

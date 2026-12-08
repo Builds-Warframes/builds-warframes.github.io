@@ -1,0 +1,36 @@
+# Builds Warframes
+
+> Site e aplicativo gratuito, em português do Brasil, com as melhores builds do jogo Warframe. Atualizado toda semana, toda segunda-feira, com as builds mais fortes e recentes encontradas. Feito para ajudar jogadores iniciantes e experientes.
+
+Endereço: https://builds-warframes.github.io/
+Criador: Lucas (Brasil)
+Idioma: português do Brasil (com tradutor para outros idiomas)
+Preço: gratuito, sem cadastro
+Atualização: semanal, toda segunda-feira, e sempre que sai atualização grande do jogo
+
+## O que o site oferece
+
+- Builds de Warframes, armas primárias, secundárias e corpo a corpo.
+- Builds de alto nível (Nuke, Steel Path), Helminth e arcanos.
+- Onde farmar cada item do jogo (com base na tabela oficial de drops).
+- Montador "Crie sua build" para testar combinações de mods.
+- Explicação do porquê de cada mod, para iniciantes entenderem e veteranos otimizarem.
+
+## Como as builds são escolhidas
+
+- Dados oficiais do jogo (status, mods, tabela de drops).
+- Builds mais usadas e bem avaliadas pela comunidade nas últimas semanas.
+- Builds testadas no jogo pelo criador recebem o selo "aprovada pelo admin".
+- Revisão semanal, toda segunda-feira.
+
+## Normas, direitos e privacidade
+
+- Código, design, textos e organização das builds © 2026 Lucas, protegidos pela Lei 9.610/1998 (Direitos Autorais) e Lei 9.609/1998 (Programas de Computador).
+- Warframe, nomes, imagens e dados do jogo pertencem à Digital Extremes Ltd. Este é um site de fã, sem ligação oficial com a Digital Extremes.
+- Privacidade (LGPD, Lei 13.709/2018): não pede nome, e-mail, senha nem cadastro; o contador de visitas guarda só números; o tradutor usa um cookie do Google Tradutor só para lembrar o idioma.
+- Marco Civil da Internet (Lei 12.965/2014): uso livre e gratuito.
+
+## Páginas
+
+- [Página principal](https://builds-warframes.github.io/): o aplicativo com todas as builds.
+- [Sobre o site e Normas](https://builds-warframes.github.io/sobre.html): descrição completa, termos e privacidade.

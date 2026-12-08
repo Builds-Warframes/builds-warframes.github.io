@@ -1,0 +1,5 @@
+# Builds Warframes — buscadores e inteligências artificiais podem ler o site.
+User-agent: *
+Allow: /
+
+Sitemap: https://builds-warframes.github.io/sitemap.xml

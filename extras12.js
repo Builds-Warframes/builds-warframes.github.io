@@ -747,7 +747,8 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
 
   /* ================= VÍDEO no fundo da tela inicial e no carregamento ================= */
   const ehVideo = u => /\.(mp4|webm)(\?|$)/i.test(u || '');
-  const videoTag = u => `<video src="${u}" autoplay muted loop playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`;
+  /* sem autoplay: o extras17.js só toca o vídeo que está na tela (antes tocavam 17 vídeos ao mesmo tempo) */
+  const videoTag = u => `<video src="${u}" data-auto="1" muted loop playsinline preload="none" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`;
   ['slides', 'slides2'].forEach(id => document.querySelectorAll('#' + id + ' > div').forEach(d => {
     const u = (d.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1];
     if (ehVideo(u)) { d.style.backgroundImage = 'none'; d.insertAdjacentHTML('beforeend', videoTag(u)); }
@@ -1000,7 +1001,7 @@ const VERSAO12 = ((document.currentScript && document.currentScript.src.match(/\
     const atual = arte ? (arte.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1] : '';
     if (atual) window.CARTOES_PADRAO[k] = atual;
     const novo = (window.CARTOES || {})[k]; if (!novo || !arte) return;
-    if (ehVideo(novo)) { arte.style.backgroundImage = 'none'; arte.innerHTML = `<video src="${novo}" autoplay muted loop playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>`; }
+    if (ehVideo(novo)) { arte.style.backgroundImage = 'none'; arte.innerHTML = `<video src="${novo}" data-auto="1" muted loop playsinline preload="none" style="width:100%;height:100%;object-fit:cover"></video>`; }
     else arte.style.backgroundImage = `url("${novo}")`;
   });
 
