@@ -114,7 +114,32 @@ function farmar(n) {
 }
 addEventListener('click', e => { if (!e.target.closest('#pop')) $('#pop').style.display = 'none'; });
 addEventListener('keydown', e => { if (e.key === 'Escape') fecharDet(); });
-function falar() { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(textoFala); u.lang = (localStorage.idioma || 'pt-BR').length <= 5 ? (localStorage.idioma || 'pt-BR') : 'pt-BR'; speechSynthesis.speak(u); }
+/* Voz natural (Thalita, escolhida pelo Lucas em 08/12/2026). No app do PC o servidor gera o MP3 com a voz neural
+   (e guarda cópia para tocar sem internet). No site/celular, sem servidor: usa a voz mais natural que o aparelho tiver. */
+let _audioFala = null;
+function pararFala() { try { speechSynthesis.cancel(); } catch (e) {} if (_audioFala) { _audioFala.pause(); _audioFala = null; } }
+function falarNavegador(txt, lang) {
+  const u = new SpeechSynthesisUtterance(txt); u.lang = lang;
+  const vs = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
+  const boa = vs.find(v => /thalita/i.test(v.name)) || vs.find(v => /francisca/i.test(v.name)) || vs.find(v => /natural|online|neural/i.test(v.name))
+    || vs.find(v => /google/i.test(v.name)) || vs.find(v => v.lang.replace('_', '-') === lang) || vs[0];
+  if (boa) u.voice = boa;
+  speechSynthesis.speak(u);
+}
+function falarTexto(txt, lang) {
+  pararFala();
+  lang = lang || ((localStorage.idioma || 'pt-BR').length <= 5 ? (localStorage.idioma || 'pt-BR') : 'pt-BR');
+  if (!txt) return;
+  if (location.port === '8780') {
+    const a = new Audio('/api/voz?l=' + (lang.startsWith('en') ? 'en' : 'pt') + '&v=f&t=' + encodeURIComponent(txt.slice(0, 1500)));
+    _audioFala = a;
+    a.onerror = () => { if (_audioFala === a) { _audioFala = null; falarNavegador(txt, lang); } };
+    a.play().catch(() => { if (_audioFala === a) { _audioFala = null; falarNavegador(txt, lang); } });
+    return;
+  }
+  falarNavegador(txt, lang);
+}
+function falar() { falarTexto(textoFala); }
 
 /* ---------- Warframes ---------- */
 let filtro = 'todos', termo = '';
@@ -169,7 +194,7 @@ function abrirDet(nome, sub, img, abas) {
   $('#detalhe').classList.add('aberto');
 }
 function aba(i) { document.querySelectorAll('#abas button').forEach((b, j) => b.classList.toggle('on', i === j)); document.querySelectorAll('.secao').forEach((s, j) => s.classList.toggle('on', i === j)); }
-function fecharDet() { $('#detalhe').classList.remove('aberto'); speechSynthesis.cancel(); }
+function fecharDet() { $('#detalhe').classList.remove('aberto'); pararFala(); }
 const NOTA = `<div class="aviso" style="color:var(--cy2);border-color:var(--line)">⚙ Build calculada automaticamente com os números reais do jogo · atualizado em ${D.gerado}. Teste no jogo; se achar uma melhor, acrescente pelo app administrador.</div>`;
 
 /* peças e onde farmar (dados reais) */

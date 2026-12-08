@@ -59,12 +59,7 @@ function falarMod(n, lang) {
   } else {
     txt = `${info.pt || n}. ${traduzirStat(info.txt || '')}. ${info.trade === false ? 'Este mod não pode ser comprado.' : 'Dá para comprar no Warframe Market.'} ${fontes.length ? 'Você pode farmar em ' + [...new Set(fontes)].slice(0, 3).join(', ') + '.' : ''}`;
   }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  u.lang = lang === 'en' ? 'en-US' : 'pt-BR';
-  const voz = speechSynthesis.getVoices().find(v => v.lang === u.lang) || speechSynthesis.getVoices().find(v => v.lang.startsWith(lang === 'en' ? 'en' : 'pt'));
-  if (voz) u.voice = voz;
-  speechSynthesis.speak(u);
+  falarTexto(txt, lang === 'en' ? 'en-US' : 'pt-BR');   // voz natural (app.js)
 }
 const _pop = pop;
 pop = function (e, n) {
