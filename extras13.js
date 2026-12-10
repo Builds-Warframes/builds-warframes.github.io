@@ -145,10 +145,11 @@
     const comoEn = window.COMO && (window.COMO[it.en] ? it.en : window.COMO[it.pai] ? it.pai : '');   // guia "Como conseguir" (extras18.js)
     const botoes = `<div style="margin-bottom:10px">${comoEn ? `<button class="fm-bt" style="background:linear-gradient(180deg,#d6a84a,#8c6520);color:#140c00;font-weight:700" onclick="abrirComoNome('${jsq(comoEn)}')">📘 Como conseguir: passo a passo, peças e mapa</button>` : ''}${pls.length ?`<button class="fm-bt" onclick="mapaFarm()">🪐 Ver no mapa (${pls.length} planeta${pls.length > 1 ? 's' : ''} piscando)</button>` : ''}
       ${it.pai ? `<button class="fm-bt" onclick="abrirFarmNome('${jsq(it.pai)}')">↑ Ver ${esc((PORNOME[it.pai] || {}).pt || it.pai)} inteiro</button>` : ''}
-      <button class="fm-bt" onclick="window.open('${wiki}','_blank')">📖 Ver na Wiki oficial</button></div>`;
+      <button class="fm-bt" onclick="window.open('${wiki}','_blank')">📖 Ver na Wiki oficial</button>
+      ${typeof MKACHA === 'function' && MKACHA(it.en) ? `<button class="fm-bt" style="background:linear-gradient(180deg,#2c9f6a,#14603e);color:#fff" onclick="window.open('${MK(it.en)}','_blank')">🛒 Comprar no Warframe Market</button>` : ''}</div>`;
     const abas = [['Onde conseguir', botoes + blocoFontes(it)]];
     const filhos = FILHOS[it.en] || [];
-    if (filhos.length) abas.push(['Peças (' + filhos.length + ')', filhos.map(p => `<div class="cartao hud"><h4 class="fm-rel" onclick="abrirFarmNome('${jsq(p.en)}')" style="cursor:pointer">${esc(p.pt)} ›</h4>${blocoFontes(p)}</div>`).join('')]);
+    if (filhos.length) abas.push(['Peças (' + filhos.length + ')', filhos.map(p => `<div class="cartao hud"><h4 class="fm-rel" onclick="abrirFarmNome('${jsq(p.en)}')" style="cursor:pointer">${esc(p.pt)} ›</h4>${typeof MKACHA === 'function' && MKACHA(p.en) ? `<button class="fm-bt" style="margin:4px 0 8px" onclick="window.open('${MK(p.en)}','_blank')">🛒 Comprar esta peça no Warframe Market</button>` : ''}${blocoFontes(p)}</div>`).join('')]);
     abrirDet(esc(it.pt), esc((NOME_CAT[it.cat] || '') + (it.pt !== it.en ? ' · ' + it.en : '')), it.img, abas);
   }
   window.abrirFarm = i => { const it = filtrados[i]; if (it) abrirItem(it); };

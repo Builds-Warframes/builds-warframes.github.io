@@ -3,7 +3,14 @@ const D = window.DADOS;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/'/g, "\\'");
 const chave = n => n.replace(/[^A-Za-z0-9]/g, '');
-const MK = n => 'https://warframe.market/items/' + n.toLowerCase().replace(/['’]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+/* Comprar: endereço EXATO do catálogo oficial do Warframe Market (dados/mercado.js, gerado pelo motor/mercado.py) */
+const MKSLUG = (() => { const m = {}; ((window.MERCADO || {}).itens || []).forEach(r => { m[r[0].toLowerCase()] = r[1]; if (r[3]) m[r[3].toLowerCase()] = r[1]; }); return m; })();
+const MKACHA = n => { const k = String(n || '').toLowerCase().trim(), s = k.replace(/ blueprint$/, '');
+  return MKSLUG[k] || MKSLUG[k + ' set'] || MKSLUG[k + ' blueprint'] || MKSLUG[s] || MKSLUG[s + ' blueprint'] || MKSLUG[k + ' relic'] || null; };
+const MK = n => 'https://warframe.market/items/' + (MKACHA(n) || String(n).toLowerCase().replace(/['’]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
+const RIVEN = n => { const k = String(n || '').toLowerCase(), r = ((window.MERCADO || {}).rivens || []).find(x => x[0].toLowerCase() === k);
+  const slug = r ? r[1] : k.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  return { wfm: 'https://warframe.market/auctions/search?type=riven&weapon_url_name=' + slug, rm: r && r[2] ? 'https://riven.market/list/PC/' + r[2] : '', disp: r ? r[3] : 0 }; };
 const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(2).replace('.', ',') + ' mi' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.', ',') + ' mil' : String(n);
 let atual = 'carregamento', textoFala = '';
 
@@ -87,7 +94,7 @@ function m(n, c = '') {
 function pop(e, n) {
   e.stopPropagation();
   const info = D.mods[n], p = $('#pop');
-  const pode = info ? info.trade : true;
+  const pode = (window.MERCADO && MERCADO.itens.length) ? !!MKACHA(n) : (info ? info.trade : true);  // o catálogo do Warframe Market decide
   const fontes = info && info.drops && info.drops.length ? info.drops : null;
   p.innerHTML = `<b>${n}${info && info.pt && info.pt !== n ? ` <small style="color:var(--dim)">(${info.pt})</small>` : ''}</b>
    <div class="popmod"><button onclick="farmar('${esc(n)}')">🪐 Farmar</button><button onclick="comprar('${esc(n)}',${pode})">🛒 Comprar</button></div>
@@ -224,7 +231,7 @@ function blocoBuildArma(a) {
   const riven = a.riven ? `<div class="build hud"><h3>Build Nuke — com Riven<span class="rank">#1</span></h3><div class="meta"><span>Disposição do Riven: <b>${'●'.repeat(Math.round(a.disp || 1))}</b></span></div>
      <p style="font-size:13px;color:#c8d6e2;margin-bottom:6px">Atributos recomendados para o Riven de <b style="color:#e2d2ff">${a.en}</b>:</p>${a.riven.pos.map(x => `<span class="rv-stat">+ ${x}</span>`).join('')}
      <p style="font-size:13px;color:#c8d6e2;margin:8px 0 6px">Negativo que não atrapalha:</p>${a.riven.neg.map(x => `<span class="rv-stat neg">− ${x}</span>`).join('')}
-     <div style="margin-top:10px"><button class="mod" onclick="window.open('https://warframe.market/auctions/search?type=riven&weapon_url_name=${MK(a.en).split('/').pop()}','_blank')">🛒 Procurar Riven de ${a.en} no Warframe Market</button></div>
+     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="mod" onclick="window.open('${RIVEN(a.en).wfm}','_blank')">🛒 Riven de ${a.en} no Warframe Market</button>${RIVEN(a.en).rm ? `<button class="mod" onclick="window.open('${RIVEN(a.en).rm}','_blank')">🛒 Riven de ${a.en} no Riven Market</button>` : ''}</div>
      <p style="font-size:12px;color:var(--dim);margin-top:8px">Com Riven: troque o mod mais fraco da build (${b.mods[b.mods.length - 1]}) pelo Riven.</p></div>` : '';
   const inc = a.inc ? `<div class="cartao hud"><h4>✦ Incarnon</h4><p>Esta arma tem forma Incarnon. Adaptador: <b style="color:#ffd27a">${a.en.replace(' Prime', '')} Incarnon Genesis</b> (Circuito no Steel Path). Na build Nuke, escolha as evoluções que aumentam <b>dano base</b> e <b>${a.perfil === 'Crítico' ? 'chance crítica' : 'chance de status'}</b>.</p></div>` : '';
   const topo = a.rv ? `<div class="toggle-rv"><button class="on" onclick="trocaRv(this,0)">Mods comuns</button><button onclick="trocaRv(this,1)">Riven</button></div>` : `<div class="aviso" style="color:var(--dim);border-color:var(--line)">Esta arma não usa Riven.</div>`;
